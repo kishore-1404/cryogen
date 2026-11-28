@@ -1,0 +1,192 @@
+specification {
+  element actor {
+    style {
+      shape person
+      color slate
+    }
+  }
+  element system {
+    style {
+      color indigo
+    }
+  }
+  element external {
+    style {
+      color muted
+    }
+  }
+  element container {
+    style {
+      color primary
+    }
+  }
+  element component {
+    style {
+      color secondary
+    }
+  }
+  element database {
+    style {
+      shape storage
+      color sky
+    }
+  }
+  element queue {
+    style {
+      shape queue
+      color amber
+    }
+  }
+
+  deploymentNode environment
+  deploymentNode region
+  deploymentNode cluster
+  deploymentNode managedService
+
+  relationship sync {
+    line solid
+  }
+  relationship async {
+    line dashed
+    color amber
+  }
+}
+
+model {
+  customer = actor 'Merchant Customer' {
+    description 'Initiates checkout and receives payment confirmation.'
+  }
+
+  externalPsp = external 'External Card Network / PSP' {
+    description 'Third-party acquiring bank and card authorization rail.'
+  }
+
+  observability = system 'Observability Stack' {
+    description 'OpenTelemetry collector, structured logs, and SLO alerts.'
+  }
+
+  paymentPlatform = system 'Payment Processing Platform' {
+    description 'Idempotent payment orchestration, double-entry ledger, and async settlement.'
+
+    apiGateway = container 'API Gateway' {
+      technology 'Edge Proxy / WAF'
+      description 'Terminates TLS, enforces rate limits, and routes requests.'
+    }
+
+    authService = container 'Auth Service' {
+      technology 'OIDC / JWT'
+      description 'Validates merchant API keys and short-lived bearer tokens.'
+    }
+
+    paymentService = container 'Payment Service' {
+      technology 'Go / gRPC'
+      description 'Coordinates idempotent payment intents and PSP authorization.'
+
+      intentController = component 'Intent Controller' {
+        description 'Validates idempotency keys and request schemas.'
+      }
+      stateEngine = component 'Payment State Machine' {
+        description 'Enforces valid transitions: Created -> Authorized -> Captured.'
+      }
+      outboxPublisher = component 'Transactional Outbox' {
+        description 'Atomically records domain events alongside state mutations.'
+      }
+      pspAdapter = component 'PSP Client Adapter' {
+        description 'Circuit-broken adapter to external card networks.'
+      }
+
+      intentController -> stateEngine 'transitions'
+      stateEngine -> outboxPublisher 'appends event'
+      stateEngine -> pspAdapter 'authorizes'
+    }
+
+    ledgerService = container 'Ledger Service' {
+      technology 'Rust / Double-Entry'
+      description 'Maintains immutable debit/credit journal entries.'
+    }
+
+    paymentsDb = database 'Payments & Ledger DB' {
+      technology 'PostgreSQL 17'
+      description 'Stores payment intents, outbox rows, and double-entry postings.'
+    }
+
+    messageBroker = queue 'Event Broker' {
+      technology 'Kafka / Redpanda'
+      description 'Durable partitioned log for settlement and webhook events.'
+    }
+
+    settlementWorker = container 'Settlement Worker' {
+      technology 'Worker Pool'
+      description 'Consumes authorized events and reconciles batch payouts.'
+    }
+
+    apiGateway -[sync]-> authService 'verifies token'
+    apiGateway -[sync]-> paymentService 'routes /v1/payments'
+    paymentService -[sync]-> paymentsDb 'reads/writes intents + outbox'
+    paymentService -[sync]-> ledgerService 'posts balanced entries'
+    ledgerService -[sync]-> paymentsDb 'appends journal rows'
+    paymentService -[async]-> messageBroker 'publishes PaymentAuthorized'
+    messageBroker -[async]-> settlementWorker 'delivers event'
+    settlementWorker -[sync]-> paymentsDb 'marks settled'
+    paymentService -[sync]-> observability 'emits traces & metrics'
+    settlementWorker -[sync]-> observability 'emits lag & retry metrics'
+  }
+
+  customer -[sync]-> paymentPlatform.apiGateway 'HTTPS POST /v1/payments'
+  paymentPlatform.paymentService.pspAdapter -[sync]-> externalPsp 'ISO-8583 / HTTPS auth'
+  paymentPlatform.settlementWorker -[sync]-> externalPsp 'batch capture'
+}
+
+deployment {
+  prod = environment 'Production' {
+    usEast = region 'us-east-1' {
+      edge = managedService 'Cloudflare Edge' {
+        instanceOf paymentPlatform.apiGateway
+      }
+      eks = cluster 'Kubernetes Cluster' {
+        authPod = instanceOf paymentPlatform.authService
+        payPod = instanceOf paymentPlatform.paymentService
+        ledgerPod = instanceOf paymentPlatform.ledgerService
+        workerPod = instanceOf paymentPlatform.settlementWorker
+      }
+      dataTier = managedService 'Managed Data Tier' {
+        pgPrimary = instanceOf paymentPlatform.paymentsDb
+        kafkaCluster = instanceOf paymentPlatform.messageBroker
+      }
+    }
+  }
+}
+
+views {
+  view index {
+    title 'System Context — Payment Platform'
+    include customer, paymentPlatform, externalPsp, observability
+  }
+
+  view containers of paymentPlatform {
+    title 'Containers — Payment Processing Platform'
+    include *
+  }
+
+  view payment_components of paymentPlatform.paymentService {
+    title 'Components — Payment Service'
+    include *, paymentPlatform.paymentsDb, paymentPlatform.ledgerService, paymentPlatform.messageBroker, externalPsp
+  }
+
+  deployment view deployment {
+    title 'Deployment — Production Topology'
+    include prod.**
+  }
+
+  dynamic view processing_flow {
+    title 'Dynamic Flow — Idempotent Payment Authorization'
+    customer -> paymentPlatform.apiGateway 'POST /v1/payments (Idempotency-Key)'
+    paymentPlatform.apiGateway -> paymentPlatform.authService 'Verify bearer token'
+    paymentPlatform.apiGateway -> paymentPlatform.paymentService 'Forward request'
+    paymentPlatform.paymentService -> paymentPlatform.paymentsDb 'Insert intent (PENDING)'
+    paymentPlatform.paymentService -> externalPsp 'Authorize card'
+    paymentPlatform.paymentService -> paymentPlatform.ledgerService 'Record debit/credit'
+    paymentPlatform.paymentService -> paymentPlatform.messageBroker 'Publish PaymentAuthorized'
+    paymentPlatform.messageBroker -> paymentPlatform.settlementWorker 'Async capture & reconcile'
+  }
+}

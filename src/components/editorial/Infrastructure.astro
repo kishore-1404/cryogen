@@ -1,0 +1,45 @@
+---
+import Figure from "./Figure.astro";
+
+export interface Props {
+  source: string;
+  alt: string;
+  caption?: string;
+  number?: string | number;
+  placement?: "prose" | "wide" | "full";
+  breakout?: boolean;
+  attribution?: string;
+}
+
+const {
+  source,
+  alt,
+  caption,
+  number,
+  placement,
+  breakout = true,
+  attribution = "Generated at build time via Mingrammer Diagrams & Graphviz. Provider icons belong to their respective owners.",
+} = Astro.props;
+
+const safeName = source.replace(/\.py$/, "");
+if (!/^[a-zA-Z0-9_-]+$/.test(safeName)) {
+  throw new Error(`Invalid Infrastructure diagram source "${source}".`);
+}
+
+const imgSrc = `/generated/viz/infra/${safeName}.png`;
+---
+
+<Figure caption={caption} number={number} placement={placement} breakout={breakout}>
+  <div class="flex flex-col items-center justify-center rounded-lg bg-white p-3">
+    <img
+      src={imgSrc}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      class="block h-auto max-w-full"
+    />
+  </div>
+  <p class="mt-2 text-right font-sans text-[11px] text-fg-muted">
+    {attribution}
+  </p>
+</Figure>

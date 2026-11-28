@@ -33,3 +33,5 @@ All project knowledge is organized here via progressive disclosure. Keep root `A
 - [Technical Publishing Patterns](./research/technical-publishing-patterns.md)
 - [Open-Source Ecosystem Evaluation](./research/ecosystem-evaluation.md)
 - [Design Intelligence Library](./research/design-intelligence.md)
+- [Renderer Responsibility Matrix & Engine Benchmark](./research/renderer-matrix.md)
+- [Authoritative Technical Source Map](./research/authoritative-sources.md)

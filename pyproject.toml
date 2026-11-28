@@ -1,0 +1,9 @@
+[project]
+name = "cryogen-viz-infra"
+version = "0.1.0"
+description = "Pinned Python dependencies for Cryogen Mingrammer infrastructure diagrams"
+requires-python = ">=3.11"
+dependencies = [
+  "diagrams==0.25.1",
+  "graphviz==0.20.3",
+]

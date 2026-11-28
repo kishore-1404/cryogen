@@ -1,0 +1,17 @@
+direction: right
+
+Created: Created {
+  style.border-radius: 8
+}
+Authorizing: Authorizing
+Authorized: Authorized
+Captured: Captured
+Failed: Failed
+Voided: Voided
+
+Created -> Authorizing: "submit_auth()"
+Authorizing -> Authorized: "psp_approved"
+Authorizing -> Failed: "psp_declined / timeout"
+Authorized -> Captured: "capture_funds()"
+Authorized -> Voided: "cancel_or_expire()"
+Failed -> Authorizing: "retry_with_new_key()"

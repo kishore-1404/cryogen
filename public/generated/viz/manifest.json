@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "d2": {
+    "async-workflow": {
+      "hash": "86537ce10bbc0a7e5eac80a8e7c75b3473c698c5aaca780ad59e340c79cc09ec",
+      "source": "src/diagrams/d2/async-workflow.d2",
+      "light": "/generated/viz/d2/async-workflow.light.svg",
+      "dark": "/generated/viz/d2/async-workflow.dark.svg"
+    },
+    "database-erd": {
+      "hash": "bac753f3ff04c202c751175b1034ef3f57daac0ed3088311f1576aa3abe638aa",
+      "source": "src/diagrams/d2/database-erd.d2",
+      "light": "/generated/viz/d2/database-erd.light.svg",
+      "dark": "/generated/viz/d2/database-erd.dark.svg"
+    },
+    "distributed-saga": {
+      "hash": "3c8cc306d56dd9816fa9232d8af2b3ebb52ce2dade927656494d92d04563b64d",
+      "source": "src/diagrams/d2/distributed-saga.d2",
+      "light": "/generated/viz/d2/distributed-saga.light.svg",
+      "dark": "/generated/viz/d2/distributed-saga.dark.svg"
+    },
+    "lock-acquisition": {
+      "hash": "33745be7d402db2d8193316850b76b55bc327c64e3c0cd78b4051cff9c793e65",
+      "source": "src/diagrams/d2/lock-acquisition.d2",
+      "light": "/generated/viz/d2/lock-acquisition.light.svg",
+      "dark": "/generated/viz/d2/lock-acquisition.dark.svg"
+    },
+    "network-topology": {
+      "hash": "25e387145ff140be7fdf8d688fb20c34a63af18d334568628ac619f8a3957e1d",
+      "source": "src/diagrams/d2/network-topology.d2",
+      "light": "/generated/viz/d2/network-topology.light.svg",
+      "dark": "/generated/viz/d2/network-topology.dark.svg"
+    },
+    "payment-sequence": {
+      "hash": "ff2c3a0a9756e74453b8f2659d1d4444fd9401890883b9fdb2cfc13e28fc2107",
+      "source": "src/diagrams/d2/payment-sequence.d2",
+      "light": "/generated/viz/d2/payment-sequence.light.svg",
+      "dark": "/generated/viz/d2/payment-sequence.dark.svg"
+    },
+    "state-machine": {
+      "hash": "ec1e0e1aab48888b6982ee07042c4ee0ef78101878809e055d86bd60c18bb043",
+      "source": "src/diagrams/d2/state-machine.d2",
+      "light": "/generated/viz/d2/state-machine.light.svg",
+      "dark": "/generated/viz/d2/state-machine.dark.svg"
+    },
+    "uml-class": {
+      "hash": "7b5d0fdf0009e41a9b4ef12039dea89b29c089faed8f9e1d69b03ade1b74cb43",
+      "source": "src/diagrams/d2/uml-class.d2",
+      "light": "/generated/viz/d2/uml-class.light.svg",
+      "dark": "/generated/viz/d2/uml-class.dark.svg"
+    }
+  },
+  "infra": {
+    "aws-payment-cloud": {
+      "hash": "a14504893846423fbda0763fb41b7a149c79b3c097c55497cf1ecd80c8a09931",
+      "source": "src/diagrams/infra/aws-payment-cloud.py",
+      "image": "/generated/viz/infra/aws-payment-cloud.png"
+    },
+    "k8s-hybrid-inference": {
+      "hash": "98f0a33ce738672e863984c3ae1cb3ecd1f87a7ef231d90e1e6bd31ea8187ce1",
+      "source": "src/diagrams/infra/k8s-hybrid-inference.py",
+      "image": "/generated/viz/infra/k8s-hybrid-inference.png"
+    }
+  },
+  "likec4": {
+    "payment-system": {
+      "hash": "033d81d553f60ae4cca523977ce0a94fececbb51561a8418a193e7ad66e3ec18",
+      "sourceDir": "src/diagrams/likec4/payment-system",
+      "generatedModel": "src/generated/likec4/payment-system.ts"
+    }
+  }
+}

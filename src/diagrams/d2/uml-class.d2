@@ -1,0 +1,35 @@
+direction: down
+
+PaymentProcessor: {
+  shape: class
+  +idempotencyKey: string
+  #gateway: GatewayClient
+  +authorize(intent: PaymentIntent): AuthResult
+  +capture(authId: string, amount: Money): CaptureResult
+}
+
+StripeAdapter: {
+  shape: class
+  -apiKey: SecretString
+  +authorize(intent: PaymentIntent): AuthResult
+  +capture(authId: string, amount: Money): CaptureResult
+}
+
+AdyenAdapter: {
+  shape: class
+  -merchantAccount: string
+  +authorize(intent: PaymentIntent): AuthResult
+  +capture(authId: string, amount: Money): CaptureResult
+}
+
+PaymentIntent: {
+  shape: class
+  +id: UUID
+  +amountCents: int64
+  +currency: ISO4217
+  +state: IntentState
+}
+
+PaymentProcessor -> PaymentIntent: "processes"
+StripeAdapter -> PaymentProcessor: "implements"
+AdyenAdapter -> PaymentProcessor: "implements"

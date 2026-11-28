@@ -3,7 +3,7 @@
 Follow the matching workflow for each task category. Never skip verification.
 
 ## 1. New Article
-`research` (evidence ledger in `docs/research/`) → `narrative outline` → `visual pedagogy` (where illustrations/demos teach) → `component discovery` (`pnpm registry:query`) → `draft MDX` → `browser inspection` (`pnpm verify:visual`) → `technical & editorial review` → `publication check` (`validate-articles` + `pnpm verify`).
+`discover domain skills` (`domain-engineering-packs`, `declarative-diagrams`, `konva-canvas`) → `research` ([authoritative-sources.md](./research/authoritative-sources.md) + ledger in `docs/research/`) → `narrative outline` → `visual pedagogy` → `component discovery` (`pnpm registry:query`) → `renderer selection` ([renderer-matrix.md](./research/renderer-matrix.md)) → `draft MDX & diagram sources` → `pnpm viz:build` → `browser inspection` (`pnpm verify:visual`) → `publication check` (`pnpm verify`).
 
 ## 2. New Visualization
 `learning objective` → `visual design spec` (consult `docs/research/design-intelligence.md`) → `renderer selection` → `component reuse check` → `pure state model` (`src/lib/simulations/`) → `React + Motion view` (`src/components/viz/`) → `simulation invariant tests` (`vitest`) → `visual QA` → `registry update` (`pnpm registry:generate`).

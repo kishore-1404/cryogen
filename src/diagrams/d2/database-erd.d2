@@ -1,0 +1,33 @@
+direction: right
+
+payment_intents: {
+  shape: sql_table
+  id: uuid {constraint: primary_key}
+  idempotency_key: text {constraint: unique}
+  amount_cents: bigint
+  currency: char(3)
+  status: text
+  created_at: timestamptz
+}
+
+ledger_entries: {
+  shape: sql_table
+  id: uuid {constraint: primary_key}
+  intent_id: uuid {constraint: foreign_key}
+  debit_account: text
+  credit_account: text
+  amount_cents: bigint
+  posted_at: timestamptz
+}
+
+outbox_events: {
+  shape: sql_table
+  seq_id: bigserial {constraint: primary_key}
+  aggregate_id: uuid {constraint: foreign_key}
+  event_type: text
+  payload: jsonb
+  published_at: timestamptz
+}
+
+payment_intents.id <- ledger_entries.intent_id: "1:N balanced postings"
+payment_intents.id <- outbox_events.aggregate_id: "1:N atomic events"

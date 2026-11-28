@@ -1,0 +1,18 @@
+shape: sequence_diagram
+
+Client
+Gateway: API Gateway
+Payment: Payment Service
+DB: PostgreSQL (Outbox)
+PSP: External PSP
+
+Client -> Gateway: POST /v1/payments (Idempotency-Key: k1)
+Gateway -> Payment: AuthorizeIntent(k1, $42.00)
+Payment -> DB: INSERT intent (status=PENDING) ON CONFLICT DO NOTHING
+DB -> Payment: row created (fence_token=104)
+Payment -> PSP: Authorize(amount=$42.00, ref=k1)
+PSP -> Payment: 200 OK (auth_id=ch_991)
+Payment -> DB: BEGIN; UPDATE intent=AUTHORIZED; INSERT outbox_event; COMMIT
+DB -> Payment: committed
+Payment -> Gateway: 201 Created (status=AUTHORIZED)
+Gateway -> Client: 201 Created

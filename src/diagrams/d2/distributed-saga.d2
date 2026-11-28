@@ -1,0 +1,19 @@
+shape: sequence_diagram
+
+Orchestrator: Saga Orchestrator
+Inventory: Inventory Service
+Payment: Payment Service
+Shipping: Shipping Service
+
+Orchestrator -> Inventory: ReserveStock(order_1)
+Inventory -> Orchestrator: Reserved
+Orchestrator -> Payment: ChargeCard(order_1)
+Payment -> Orchestrator: Charged
+Orchestrator -> Shipping: ScheduleDispatch(order_1)
+Shipping -> Orchestrator: ERROR (CarrierUnavailable)
+
+# Compensating transactions in reverse order
+Orchestrator -> Payment: RefundCharge(order_1)
+Payment -> Orchestrator: Refunded
+Orchestrator -> Inventory: ReleaseStock(order_1)
+Inventory -> Orchestrator: Released

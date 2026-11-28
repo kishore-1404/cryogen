@@ -1,0 +1,16 @@
+direction: right
+
+api: Payment API
+db: Payments DB {shape: cylinder}
+relay: CDC / Outbox Relay
+broker: Event Broker {shape: queue}
+settlement: Settlement Worker
+webhook: Webhook Dispatcher
+dlq: Dead-Letter Queue {shape: queue}
+
+api -> db: "1. Atomic TX (Intent + Outbox)"
+db -> relay: "2. Tail WAL / Poll"
+relay -> broker: "3. Publish At-Least-Once"
+broker -> settlement: "4. Consume (Consumer Group A)"
+broker -> webhook: "4b. Consume (Consumer Group B)"
+settlement -> dlq: "5. Poison Pill (>5 retries)"

@@ -1,0 +1,19 @@
+shape: sequence_diagram
+
+WorkerA: Worker A (Stalled GC)
+WorkerB: Worker B
+LockSvc: Lock Service
+Storage: Fenced Storage
+
+WorkerA -> LockSvc: Acquire(key="job-1")
+LockSvc -> WorkerA: Lease(token=33, ttl=10s)
+
+WorkerA -> WorkerA: GC Pause (15s) -> Lease Expires!
+
+WorkerB -> LockSvc: Acquire(key="job-1")
+LockSvc -> WorkerB: Lease(token=34, ttl=10s)
+WorkerB -> Storage: Write(data="B", token=34)
+Storage -> WorkerB: Accepted (max_token=34)
+
+WorkerA -> Storage: Stale Write(data="A", token=33)
+Storage -> WorkerA: REJECTED (33 < 34)

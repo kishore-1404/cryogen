@@ -1,0 +1,68 @@
+---
+import fs from "node:fs";
+import path from "node:path";
+import Figure from "./Figure.astro";
+
+export interface Props {
+  source: string;
+  alt: string;
+  caption?: string;
+  number?: string | number;
+  placement?: "prose" | "wide" | "full";
+  breakout?: boolean;
+  showSource?: boolean;
+}
+
+const {
+  source,
+  alt,
+  caption,
+  number,
+  placement,
+  breakout = true,
+  showSource = false,
+} = Astro.props;
+
+const safeName = source.replace(/\.d2$/, "");
+if (!/^[a-zA-Z0-9_-]+$/.test(safeName)) {
+  throw new Error(`Invalid D2 diagram source "${source}".`);
+}
+
+const lightSrc = `/generated/viz/d2/${safeName}.light.svg`;
+const darkSrc = `/generated/viz/d2/${safeName}.dark.svg`;
+
+let d2Text = "";
+if (showSource) {
+  const srcPath = path.join(process.cwd(), "src", "diagrams", "d2", `${safeName}.d2`);
+  if (fs.existsSync(srcPath)) {
+    d2Text = fs.readFileSync(srcPath, "utf8").trim();
+  }
+}
+---
+
+<Figure caption={caption} number={number} placement={placement} breakout={breakout}>
+  <div class="flex flex-col items-center justify-center">
+    <img
+      src={lightSrc}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      class="block h-auto max-w-full dark:hidden"
+    />
+    <img
+      src={darkSrc}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      class="hidden h-auto max-w-full dark:block"
+    />
+  </div>
+  {showSource && d2Text && (
+    <details class="mt-4 border-t border-border pt-3 text-left">
+      <summary class="cursor-pointer font-mono text-xs text-fg-muted hover:text-fg">
+        Inspect D2 source ({safeName}.d2)
+      </summary>
+      <pre class="mt-2 overflow-x-auto rounded-lg bg-bg p-3 font-mono text-xs text-fg"><code>{d2Text}</code></pre>
+    </details>
+  )}
+</Figure>

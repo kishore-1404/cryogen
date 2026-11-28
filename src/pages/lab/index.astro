@@ -1,9 +1,12 @@
 ---
+import { AttentionLab } from "@/components/viz/AttentionLab";
 import { BTreeLab } from "@/components/viz/BTreeLab";
 import { CodeWalkthrough } from "@/components/viz/CodeWalkthrough";
 import { ConsistentHashingLab } from "@/components/viz/ConsistentHashingLab";
+import { CpuCacheKonvaLab } from "@/components/viz/CpuCacheKonvaLab";
 import { DistributedLocksLab } from "@/components/viz/DistributedLocksLab";
 import { JobClaimingLab } from "@/components/viz/JobClaimingLab";
+import { KvCacheLab } from "@/components/viz/KvCacheLab";
 import { LinearTransformLab } from "@/components/viz/LinearTransformLab";
 import { LoadBalancerLab } from "@/components/viz/LoadBalancerLab";
 import { WalLab } from "@/components/viz/WalLab";
@@ -55,6 +58,18 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 
     <section id="linear-transform" class="scroll-mt-20">
       <LinearTransformLab client:visible />
+    </section>
+
+    <section id="cpu-cache" class="scroll-mt-20">
+      <CpuCacheKonvaLab client:visible />
+    </section>
+
+    <section id="attention" class="scroll-mt-20">
+      <AttentionLab client:visible />
+    </section>
+
+    <section id="kv-cache" class="scroll-mt-20">
+      <KvCacheLab client:visible />
     </section>
 
     <section id="code-walkthrough" class="scroll-mt-20">

@@ -1,8 +1,12 @@
 ---
 import Callout from "@/components/editorial/Callout.astro";
+import Diagram from "@/components/editorial/Diagram.astro";
 import Figure from "@/components/editorial/Figure.astro";
+import Infrastructure from "@/components/editorial/Infrastructure.astro";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ArchitectureView } from "@/components/viz/ArchitectureView";
+import { CpuCacheKonvaLab } from "@/components/viz/CpuCacheKonvaLab";
 import { LabDialogExample } from "@/components/viz/LabDialogExample";
 import { StateIndicator } from "@/components/viz/StateIndicator";
 import { Stepper } from "@/components/viz/Stepper";
@@ -125,5 +129,101 @@ const tokens = [
         ]}
       />
     </section>
+
+    <section aria-labelledby="ds-likec4" class="space-y-4">
+      <h2 id="ds-likec4" class="font-sans text-xl font-semibold text-fg">
+        4. LikeC4 Multi-View Software Architecture
+      </h2>
+      <ArchitectureView
+        client:visible
+        model="payment-system"
+        view="containers"
+        title="Payment Processing Platform (Single Model, 5 Views)"
+        caption="Navigate between Context, Container, Component, Deployment, and Dynamic views generated from src/diagrams/likec4/payment-system/."
+      />
+    </section>
+
+    <section aria-labelledby="ds-d2" class="space-y-4">
+      <h2 id="ds-d2" class="font-sans text-xl font-semibold text-fg">
+        5. D2 Build-Time Declarative Diagrams
+      </h2>
+      <div class="grid gap-6 lg:grid-cols-2">
+        <Diagram
+          source="payment-sequence"
+          alt="Sequence diagram of idempotent payment authorization with transactional outbox."
+          caption="Sequence: Idempotent Payment Authorization (light + dark SVG, zero JS)."
+          showSource
+        />
+        <Diagram
+          source="state-machine"
+          alt="Payment intent state machine from Created through Authorizing, Authorized, Captured, Voided, and Failed."
+          caption="State Machine: Payment Intent Lifecycle."
+          showSource
+        />
+        <Diagram
+          source="uml-class"
+          alt="UML class diagram showing PaymentProcessor interface implemented by StripeAdapter and AdyenAdapter."
+          caption="UML Class: Strategy Pattern Adapters."
+        />
+        <Diagram
+          source="database-erd"
+          alt="Entity relationship diagram linking payment_intents, ledger_entries, and outbox_events."
+          caption="Database ERD: Double-Entry Ledger & Transactional Outbox."
+        />
+      </div>
+    </section>
+
+    <section aria-labelledby="ds-infra" class="space-y-4">
+      <h2 id="ds-infra" class="font-sans text-xl font-semibold text-fg">
+        6. Mingrammer Cloud &amp; Kubernetes Topologies
+      </h2>
+      <div class="grid gap-6 lg:grid-cols-2">
+        <Infrastructure
+          source="aws-payment-cloud"
+          alt="AWS VPC payment topology with Cloudflare edge, CloudFront, Application Load Balancer, EKS pods, RDS PostgreSQL, SQS, and CloudWatch."
+          caption="AWS + Cloudflare Payment Infrastructure."
+        />
+        <Infrastructure
+          source="k8s-hybrid-inference"
+          alt="Kubernetes hybrid LLM inference cluster with Ingress, Prefix-Aware Router, vLLM GPU replicas, Redis KV index, Kafka, PostgreSQL, Prometheus, and Grafana."
+          caption="Hybrid Kubernetes LLM Inference Topology."
+        />
+      </div>
+    </section>
+
+    <section aria-labelledby="ds-width-sandbox" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="ds-width-sandbox" class="font-sans text-xl font-semibold text-fg">
+          7. Konva Canvas &amp; Container-Width Sandbox
+        </h2>
+        <div class="flex items-center gap-1.5 font-mono text-xs" role="group" aria-label="Test container width">
+          <button type="button" data-sandbox-width="360px" class="rounded border border-border bg-surface px-2.5 py-1 text-fg-muted hover:text-fg">360px</button>
+          <button type="button" data-sandbox-width="640px" class="rounded border border-border bg-surface px-2.5 py-1 text-fg-muted hover:text-fg">640px</button>
+          <button type="button" data-sandbox-width="100%" class="rounded border border-primary bg-primary px-2.5 py-1 text-primary-fg">100%</button>
+        </div>
+      </div>
+      <div id="ds-konva-sandbox" class="mx-auto w-full max-w-full transition-[max-width] duration-200">
+        <CpuCacheKonvaLab client:visible />
+      </div>
+    </section>
   </div>
+
+  <script is:inline>
+    (() => {
+      const box = document.getElementById("ds-konva-sandbox");
+      const buttons = document.querySelectorAll("[data-sandbox-width]");
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const width = btn.getAttribute("data-sandbox-width") || "100%";
+          if (box) box.style.maxWidth = width;
+          buttons.forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? "rounded border border-primary bg-primary px-2.5 py-1 text-primary-fg"
+              : "rounded border border-border bg-surface px-2.5 py-1 text-fg-muted hover:text-fg";
+          });
+        });
+      });
+    })();
+  </script>
 </BaseLayout>

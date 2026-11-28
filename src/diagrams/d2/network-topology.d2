@@ -1,0 +1,33 @@
+direction: right
+
+internet: Public Internet {
+  client: Browser / Mobile
+}
+
+edge: Edge Tier {
+  waf: WAF + TLS Termination
+  lb: Anycast L7 Load Balancer
+}
+
+vpc: Private VPC (10.0.0.0/16) {
+  public_subnet: Public Subnet {
+    nat: NAT Gateway
+  }
+  app_subnet: App Subnet (AZ-a / AZ-b) {
+    api: API Pods
+    worker: Settlement Workers
+  }
+  data_subnet: Isolated Data Subnet {
+    pg: Primary PostgreSQL
+    pg_standby: Sync Standby
+    redis: Lease / Rate Store
+  }
+}
+
+internet.client -> edge.waf: "HTTPS / TLS 1.3"
+edge.waf -> edge.lb: "Filtered"
+edge.lb -> vpc.app_subnet.api: "mTLS"
+vpc.app_subnet.api -> vpc.data_subnet.pg: "5432/TCP"
+vpc.app_subnet.api -> vpc.data_subnet.redis: "6379/TCP"
+vpc.data_subnet.pg -> vpc.data_subnet.pg_standby: "WAL Streaming"
+vpc.app_subnet.worker -> vpc.public_subnet.nat: "Egress PSP"
