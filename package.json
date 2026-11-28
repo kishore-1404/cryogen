@@ -61,8 +61,10 @@
     "@terrastruct/d2": "^0.2.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
+    "cf": "1.0.0-rc.6",
     "pagefind": "^1.6.0",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.0"
   }
 }

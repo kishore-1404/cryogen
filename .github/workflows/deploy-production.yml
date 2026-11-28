@@ -1,0 +1,48 @@
+name: Deploy Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_note:
+        description: "Short release note for Worker version metadata"
+        required: false
+        default: "Authorized Cryogen publication release"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://blog.cryogen.dpdns.org
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify:quick
+      - run: pnpm build
+      - name: Deploy to Cloudflare Workers Static Assets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          pnpm exec cf deploy ./dist --tag "${{ github.sha }}" --message "${{ inputs.release_note }}"
+      - name: Post-deploy smoke verification
+        run: |
+          for path in "/" "/articles/" "/articles/why-distributed-locks-alone-cannot-guarantee-correctness/" "/lab/" "/rss.xml" "/sitemap-index.xml"; do
+            code=$(curl -sS -o /dev/null -w "%{http_code}" "https://blog.cryogen.dpdns.org${path}")
+            echo "GET ${path} -> HTTP ${code}"
+            test "${code}" -eq 200
+          done

@@ -11,3 +11,4 @@ playwright-report/
 *.log
 .venv-viz/
 .tools/
+.cloudflare/

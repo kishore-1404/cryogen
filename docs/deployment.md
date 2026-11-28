@@ -1,15 +1,18 @@
 # Deployment (Cloudflare Workers Static Assets)
 
 ## Configuration
-- `wrangler.jsonc` configures Cloudflare Workers Static Assets pointing to `./dist` with `not_found_handling: "404-page"`.
-- `public/_headers` configures immutable caching for hashed `/_astro/*` assets and security headers.
-- Because `output: 'static'` is used, no server Worker script (`main`) is required initially.
+- `cloudflare.config.ts` configures Cloudflare Workers Static Assets (`name: "cryogen"`, `notFoundHandling: "404-page"`, custom domain `blog.cryogen.dpdns.org`).
+- `public/_headers` configures immutable caching for hashed `/_astro/*` assets, revalidation for HTML/RSS/sitemap/search, and security headers (CSP, HSTS, X-Frame-Options, Referrer-Policy).
+- `public/robots.txt` allows indexing of public routes while disallowing `/design-system`.
 
 ## Commands
-- Build + index: `pnpm build`
+- Build + Pagefind index: `pnpm build`
 - Local preview via Astro: `pnpm preview`
-- Local preview via Wrangler: `pnpm dlx wrangler dev`
-- Deploy (requires human authorization & Cloudflare auth): `pnpm dlx wrangler deploy`
+- Deploy production via `cf` CLI: `cf deploy ./dist --tag "$(git rev-parse --short HEAD)"`
 
-## CI
-`.github/workflows/ci.yml` runs `pnpm verify:quick`, `pnpm build`, and Playwright E2E/visual checks on pull requests and main branch pushes.
+## CI/CD & Monitoring
+- `.github/workflows/ci.yml` — PR & `main` validation (`verify:quick`, `build`, Playwright E2E, visual QA).
+- `.github/workflows/deploy-production.yml` — Authorized production deployment (`workflow_dispatch`).
+- `.github/workflows/preview.yml` — Non-indexable preview builds (`CRYOGEN_PREVIEW=true`).
+- `.github/workflows/uptime-monitor.yml` — Scheduled 6-hour HTTP + TLS health check.
+- See [operations.md](./operations.md) for rollback, DR, and credential scopes.

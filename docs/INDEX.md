@@ -22,6 +22,7 @@ All project knowledge is organized here via progressive disclosure. Keep root `A
 - [Dependency Decisions](./dependency-decisions.md) — Approved packages, version pins, and rejection rationale
 - [Testing & Evaluation](./testing-and-evaluation.md) — Vitest invariants, Playwright E2E, axe-core, visual QA
 - [Deployment](./deployment.md) — Cloudflare Workers Static Assets & CI
+- [Production Operations & DR](./operations.md) — Release workflow, rollback, DNS, cost, and recovery runbook
 - [Security](./security.md) — Trusted MDX, CSP/headers, secret hygiene, MCP permissions
 - [Execution Plan](./execution-plan.md) — Persistent bootstrap & task progress ledger
 - [Technical Debt](./technical-debt.md) — Known limitations and deferred enhancements
