@@ -1,0 +1,43 @@
+---
+import { getCollection, render } from "astro:content";
+import ArticleLayout from "@/layouts/ArticleLayout.astro";
+import { estimateReadingTime, getPublishedArticles } from "@/lib/articles";
+
+export async function getStaticPaths() {
+  const all = await getCollection("articles");
+  return all.map((article) => ({
+    params: { slug: article.id },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props;
+const { Content, headings } = await render(article);
+const readingTime = estimateReadingTime(article.body);
+const published = await getPublishedArticles();
+
+const relatedArticles = published
+  .filter(
+    (other) =>
+      other.id !== article.id &&
+      (other.data.topic === article.data.topic ||
+        other.data.tags.some((t) => article.data.tags.includes(t))),
+  )
+  .slice(0, 2);
+
+const seriesArticles = article.data.series
+  ? published
+      .filter((other) => other.data.series?.name === article.data.series?.name)
+      .sort((a, b) => (a.data.series?.order ?? 0) - (b.data.series?.order ?? 0))
+  : [];
+---
+
+<ArticleLayout
+  article={article}
+  headings={headings}
+  readingTime={readingTime}
+  relatedArticles={relatedArticles}
+  seriesArticles={seriesArticles}
+>
+  <Content />
+</ArticleLayout>

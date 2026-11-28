@@ -1,0 +1,93 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { estimateReadingTime, formatDate, getPublishedArticles } from "@/lib/articles";
+
+const articles = await getPublishedArticles();
+const featured = articles[0];
+---
+
+<BaseLayout
+  title="Cryogen · Visual-First Engineering Publications"
+  description="Deeply researched systems engineering articles paired with deterministic interactive explanations."
+>
+  <section class="border-b border-border bg-surface/65 py-14 sm:py-20">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6">
+      <div class="inline-flex items-center gap-2 rounded-full border border-border bg-bg px-3 py-1 font-mono text-xs text-primary">
+        <span>Modern Scientific Editorial</span>
+        <span aria-hidden="true">·</span>
+        <span>Static-First + Interactive Islands</span>
+      </div>
+
+      <h1 class="mt-5 max-w-3xl font-sans text-3xl font-bold tracking-[-0.03em] text-fg sm:text-5xl sm:leading-[1.08]">
+        Systems engineering, explained from first principles.
+      </h1>
+
+      <p class="mt-5 max-w-2xl font-serif text-lg leading-relaxed text-fg-muted">
+        Cryogen publishes deeply researched technical essays paired with deterministic
+        simulations, annotated code walkthroughs, and interactive laboratories.
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        {featured && (
+          <a
+            href={`/articles/${featured.id}`}
+            class="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 font-sans text-sm font-medium text-primary-fg transition-opacity hover:opacity-92"
+          >
+            Read Featured Article
+          </a>
+        )}
+        <a
+          href="/lab"
+          class="inline-flex h-10 items-center justify-center rounded-md border border-border bg-surface px-4 font-sans text-sm font-medium text-fg transition-colors hover:bg-surface-elevated"
+        >
+          Explore Visualization Lab
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
+    <div class="flex items-baseline justify-between gap-4 border-b border-border pb-3">
+      <h2 class="font-sans text-xl font-semibold tracking-tight text-fg">
+        Published Articles
+      </h2>
+      <a href="/articles" class="font-mono text-xs text-primary hover:underline">
+        View all ({articles.length})
+      </a>
+    </div>
+
+    <div class="mt-6 grid gap-5">
+      {articles.map((article) => {
+        const mins = estimateReadingTime(article.body);
+        return (
+          <article class="rounded-xl border border-border bg-surface p-6 transition-colors hover:border-primary/50">
+            <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-fg-muted">
+              <span class="text-primary font-medium">{article.data.topic}</span>
+              <span aria-hidden="true">·</span>
+              <time datetime={article.data.publishedAt.toISOString()}>
+                {formatDate(article.data.publishedAt)}
+              </time>
+              <span aria-hidden="true">·</span>
+              <span>{mins} min read</span>
+            </div>
+            <h3 class="mt-2 font-sans text-xl font-semibold tracking-tight text-fg">
+              <a href={`/articles/${article.id}`} class="hover:text-primary">
+                {article.data.title}
+              </a>
+            </h3>
+            <p class="mt-2 max-w-2xl font-serif text-base leading-relaxed text-fg-muted">
+              {article.data.description}
+            </p>
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              {article.data.tags.map((tag) => (
+                <span class="rounded border border-border bg-bg px-2 py-0.5 font-mono text-[11px] text-fg-muted">
+                  #{tag}
+                </span>
+              ))}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>

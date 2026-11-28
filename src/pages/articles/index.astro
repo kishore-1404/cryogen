@@ -1,0 +1,78 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { estimateReadingTime, formatDate, getPublishedArticles } from "@/lib/articles";
+
+const articles = await getPublishedArticles();
+const topics = [...new Set(articles.map((a) => a.data.topic))];
+---
+
+<BaseLayout
+  title="Articles · Cryogen"
+  description="All published technical articles and interactive explanations on Cryogen."
+>
+  <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
+    <div class="border-b border-border pb-6">
+      <h1 class="font-sans text-3xl font-bold tracking-tight text-fg sm:text-4xl">
+        Articles
+      </h1>
+      <p class="mt-2 font-serif text-base text-fg-muted">
+        Visual-first engineering essays licensed under CC BY 4.0.
+      </p>
+
+      <div id="cryogen-search" class="mt-5" aria-label="Search articles"></div>
+
+      {topics.length > 0 && (
+        <div class="mt-4 flex flex-wrap items-center gap-2 font-mono text-xs">
+          <span class="text-fg-muted">Topics:</span>
+          {topics.map((topic) => (
+            <span class="rounded-full border border-border bg-surface px-2.5 py-0.5 text-fg">
+              {topic}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <div class="mt-8 grid gap-5">
+      {articles.map((article) => (
+        <article class="rounded-xl border border-border bg-surface p-6">
+          <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-fg-muted">
+            <span class="font-medium text-primary">{article.data.topic}</span>
+            <span aria-hidden="true">·</span>
+            <time datetime={article.data.publishedAt.toISOString()}>
+              {formatDate(article.data.publishedAt)}
+            </time>
+            <span aria-hidden="true">·</span>
+            <span>{estimateReadingTime(article.body)} min read</span>
+          </div>
+          <h2 class="mt-2 font-sans text-xl font-semibold tracking-tight text-fg">
+            <a href={`/articles/${article.id}`} class="hover:text-primary">
+              {article.data.title}
+            </a>
+          </h2>
+          <p class="mt-2 font-serif text-base leading-relaxed text-fg-muted">
+            {article.data.description}
+          </p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <script is:inline>
+    window.addEventListener("DOMContentLoaded", () => {
+      const target = document.getElementById("cryogen-search");
+      if (!target) return;
+      const script = document.createElement("script");
+      script.src = "/pagefind/pagefind-ui.js";
+      script.onload = () => {
+        if (window.PagefindUI) {
+          new window.PagefindUI({ element: "#cryogen-search", showSubResults: true });
+          const input = target.querySelector("input");
+          if (input) input.setAttribute("aria-label", "Search articles");
+        }
+      };
+      document.head.appendChild(script);
+    });
+  </script>
+</BaseLayout>

@@ -1,0 +1,34 @@
+---
+export interface HeadingItem {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: HeadingItem[];
+}
+
+const { headings } = Astro.props;
+const filtered = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+{filtered.length > 0 && (
+  <nav aria-label="Table of contents" class="rounded-xl border border-border bg-surface p-4 font-sans">
+    <h2 class="mb-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-fg-muted">
+      Contents
+    </h2>
+    <ul class="space-y-1.5 text-sm">
+      {filtered.map((h) => (
+        <li class={h.depth === 3 ? "pl-3.5 text-xs" : ""}>
+          <a
+            href={`#${h.slug}`}
+            class="block rounded py-0.5 text-fg-muted transition-colors hover:text-primary"
+          >
+            {h.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}

@@ -1,0 +1,13 @@
+---
+export interface Props {
+  label?: string;
+}
+const { label = "Aside" } = Astro.props;
+---
+
+<aside class="my-4 rounded-md border-l-2 border-primary bg-surface/70 px-3.5 py-2.5 font-sans text-sm leading-relaxed text-fg-muted">
+  <span class="mr-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
+    {label}:
+  </span>
+  <span class="text-fg/90"><slot /></span>
+</aside>

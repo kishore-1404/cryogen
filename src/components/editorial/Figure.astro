@@ -1,0 +1,23 @@
+---
+export interface Props {
+  caption?: string;
+  number?: string | number;
+  breakout?: boolean;
+}
+
+const { caption, number, breakout = false } = Astro.props;
+---
+
+<figure class={`my-8 ${breakout ? "breakout" : ""}`}>
+  <div class="overflow-hidden rounded-xl border border-border bg-surface p-4 sm:p-5">
+    <slot />
+  </div>
+  {caption && (
+    <figcaption class="mt-2.5 font-sans text-xs leading-relaxed text-fg-muted">
+      {number !== undefined && (
+        <span class="mr-1.5 font-mono font-semibold text-fg">Figure {number}.</span>
+      )}
+      {caption}
+    </figcaption>
+  )}
+</figure>

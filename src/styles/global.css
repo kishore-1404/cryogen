@@ -1,0 +1,243 @@
+@import "tailwindcss";
+@import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource/ibm-plex-serif/400.css";
+@import "@fontsource/ibm-plex-serif/400-italic.css";
+@import "@fontsource/ibm-plex-serif/600.css";
+@import "@fontsource/ibm-plex-serif/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+@import "katex/dist/katex.min.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "IBM Plex Serif", ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+
+  --color-viz-active: var(--viz-active);
+  --color-viz-success: var(--viz-success);
+  --color-viz-waiting: var(--viz-waiting);
+  --color-viz-failure: var(--viz-failure);
+  --color-viz-alternate: var(--viz-alternate);
+  --color-viz-inactive: var(--viz-inactive);
+}
+
+:root {
+  color-scheme: light;
+  --bg: #f3f4f8;
+  --surface: #ffffff;
+  --surface-elevated: #fafbfe;
+  --fg: #202439;
+  --fg-muted: #5a6174;
+  --primary: #385ab6;
+  --primary-fg: #ffffff;
+  --accent: #a9bdf9;
+  --border: #d8deeb;
+
+  --viz-active: #2c4ba3;
+  --viz-success: #1f6e58;
+  --viz-waiting: #8a5d0b;
+  --viz-failure: #b3323d;
+  --viz-alternate: #634ca3;
+  --viz-inactive: #5a6174;
+
+  --viz-active-soft: color-mix(in srgb, #6485db 14%, transparent);
+  --viz-success-soft: color-mix(in srgb, #399b80 14%, transparent);
+  --viz-waiting-soft: color-mix(in srgb, #d5a348 16%, transparent);
+  --viz-failure-soft: color-mix(in srgb, #d66b73 14%, transparent);
+  --viz-alternate-soft: color-mix(in srgb, #9580cc 14%, transparent);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #171c2b;
+  --surface: #242b3d;
+  --surface-elevated: #2b3348;
+  --fg: #e3e9fa;
+  --fg-muted: #a9b1c9;
+  --primary: #a9bdf9;
+  --primary-fg: #171c2b;
+  --accent: #6485db;
+  --border: #414d68;
+
+  --viz-active: #8aa6f2;
+  --viz-success: #58c7a9;
+  --viz-waiting: #ecc06b;
+  --viz-failure: #f0959c;
+  --viz-alternate: #bba9ec;
+  --viz-inactive: #a9b1c9;
+
+  --viz-active-soft: color-mix(in srgb, #6485db 20%, transparent);
+  --viz-success-soft: color-mix(in srgb, #399b80 20%, transparent);
+  --viz-waiting-soft: color-mix(in srgb, #d5a348 20%, transparent);
+  --viz-failure-soft: color-mix(in srgb, #d66b73 20%, transparent);
+  --viz-alternate-soft: color-mix(in srgb, #9580cc 20%, transparent);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--bg);
+    color: var(--fg);
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Editorial prose grid with breakout tracks for figures & demos */
+.cryogen-prose-grid {
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(1rem, 1fr)
+    [breakout-start] minmax(0, 6rem)
+    [prose-start] min(66ch, 100% - 2rem)
+    [prose-end] minmax(0, 6rem)
+    [breakout-end] minmax(1rem, 1fr)
+    [full-end];
+}
+
+.cryogen-prose-grid > * {
+  grid-column: prose;
+  min-width: 0;
+}
+
+.cryogen-prose-grid > .breakout {
+  grid-column: breakout;
+}
+
+.cryogen-prose-grid > .full-bleed {
+  grid-column: full;
+}
+
+/* Editorial typography */
+.cryogen-prose {
+  font-family: var(--font-serif);
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.15rem);
+  line-height: 1.74;
+  color: var(--fg);
+}
+
+.cryogen-prose h2 {
+  font-family: var(--font-sans);
+  font-weight: 650;
+  font-size: clamp(1.45rem, 1.25rem + 0.8vw, 1.85rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  margin-top: 2.75rem;
+  margin-bottom: 0.9rem;
+  scroll-margin-top: 5rem;
+}
+
+.cryogen-prose h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(1.18rem, 1.08rem + 0.4vw, 1.35rem);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  margin-top: 2rem;
+  margin-bottom: 0.65rem;
+  scroll-margin-top: 5rem;
+}
+
+.cryogen-prose p {
+  margin-top: 0;
+  margin-bottom: 1.35rem;
+}
+
+.cryogen-prose ul,
+.cryogen-prose ol {
+  margin-bottom: 1.35rem;
+  padding-left: 1.5rem;
+}
+
+.cryogen-prose ul {
+  list-style-type: disc;
+}
+
+.cryogen-prose ol {
+  list-style-type: decimal;
+}
+
+.cryogen-prose li + li {
+  margin-top: 0.4rem;
+}
+
+.cryogen-prose a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.cryogen-prose a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.cryogen-prose code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background-color: color-mix(in srgb, var(--primary) 9%, var(--surface));
+  border: 1px solid var(--border);
+  border-radius: 0.3rem;
+  padding: 0.1em 0.35em;
+}
+
+.cryogen-prose blockquote {
+  border-left: 3px solid var(--primary);
+  padding-left: 1.15rem;
+  margin: 1.5rem 0;
+  color: var(--fg-muted);
+  font-style: italic;
+}
+
+/* Contextual styling: code & paragraphs inside Callout */
+.cryogen-callout .expressive-code {
+  margin-top: 0.75rem;
+  margin-bottom: 0;
+}
+
+.cryogen-callout > :last-child {
+  margin-bottom: 0;
+}
+
+.katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.25rem;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

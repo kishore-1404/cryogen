@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.0.0",
+  "updated": "2026-11-28",
+  "tools": [
+    {
+      "name": "pnpm-verify",
+      "purpose": "Run the full Cryogen verification harness (lint, typecheck, docs, registry, articles, unit tests, build, E2E + visual QA).",
+      "invocation": "pnpm verify",
+      "permissions": "local-workspace",
+      "expectedOutput": "Exit 0 with summary of all passing checks and generated screenshots in test-results/visual-qa/.",
+      "limitations": "Requires Playwright Chromium binary installed locally.",
+      "cost": "free-local",
+      "fallback": "Run pnpm verify:quick for non-browser checks."
+    },
+    {
+      "name": "registry-query",
+      "purpose": "Search the machine-readable Cryogen component registry before building new components.",
+      "invocation": "pnpm registry:query <keyword>",
+      "permissions": "read-only",
+      "expectedOutput": "Matching components with props, sourcePath, useCases, and examples.",
+      "limitations": "Reflects last generated src/registry/components.json; run pnpm registry:generate after adding components.",
+      "cost": "free-local",
+      "fallback": "Read src/registry/components.json directly."
+    },
+    {
+      "name": "shadcn-mcp",
+      "purpose": "Browse and install shadcn/ui Base UI primitives into src/components/ui/.",
+      "invocation": "Configured in .mcp.json (npx shadcn@latest mcp) or CLI: pnpm dlx shadcn@latest add <component>",
+      "permissions": "network-read, workspace-write",
+      "expectedOutput": "Base UI component source files in src/components/ui/.",
+      "limitations": "Requires npm registry access when adding new components.",
+      "cost": "free",
+      "fallback": "Implement accessible Base UI wrapper directly using @base-ui/react."
+    },
+    {
+      "name": "motion-ai-mcp",
+      "purpose": "Query Motion documentation, animation best practices, and CSS spring generation.",
+      "invocation": "Configured in .mcp.json (npx -y motion-ai mcp) or CLI: npx motion-ai",
+      "permissions": "network-read",
+      "expectedOutput": "Motion v14 API guidance and CSS linear() spring curves.",
+      "limitations": "MotionScore audits and Motion+ examples require a paid Motion+ subscription; free tier provides full docs and spring generation.",
+      "cost": "free-tier-sufficient",
+      "fallback": "Use src/lib/motion.ts presets and Motion v14 TypeScript types."
+    },
+    {
+      "name": "visual-qa",
+      "purpose": "Render representative pages at 360, 390, 768, 1024, 1440, 1920px in light & dark themes, run axe-core, and check geometry.",
+      "invocation": "pnpm verify:visual",
+      "permissions": "local-browser",
+      "expectedOutput": "Geometry/overflow/contrast report and PNG screenshots for inspection.",
+      "limitations": "Requires built ./dist output (runs astro preview).",
+      "cost": "free-local",
+      "fallback": "Start astro preview and inspect manually via Playwright."
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+---
+export interface Props {
+  variant?: "info" | "success" | "warning" | "error";
+  title?: string;
+}
+
+const { variant = "info", title } = Astro.props;
+
+const palette = {
+  info: {
+    border: "border-[var(--viz-active)]/40",
+    bg: "bg-[var(--viz-active-soft)]",
+    label: "text-[var(--viz-active)]",
+    defaultTitle: "Note",
+  },
+  success: {
+    border: "border-[var(--viz-success)]/40",
+    bg: "bg-[var(--viz-success-soft)]",
+    label: "text-[var(--viz-success)]",
+    defaultTitle: "Invariant",
+  },
+  warning: {
+    border: "border-[var(--viz-waiting)]/45",
+    bg: "bg-[var(--viz-waiting-soft)]",
+    label: "text-[var(--viz-waiting)]",
+    defaultTitle: "Caution",
+  },
+  error: {
+    border: "border-[var(--viz-failure)]/45",
+    bg: "bg-[var(--viz-failure-soft)]",
+    label: "text-[var(--viz-failure)]",
+    defaultTitle: "Failure Mode",
+  },
+}[variant];
+---
+
+<aside
+  class={`cryogen-callout my-6 rounded-lg border ${palette.border} ${palette.bg} px-4 py-3.5 font-sans text-[0.95rem] leading-relaxed`}
+  data-variant={variant}
+>
+  <div class={`mb-1.5 font-mono text-xs font-semibold uppercase tracking-wider ${palette.label}`}>
+    {title ?? palette.defaultTitle}
+  </div>
+  <div class="text-fg [&>p]:mb-2 [&>p:last-child]:mb-0">
+    <slot />
+  </div>
+</aside>

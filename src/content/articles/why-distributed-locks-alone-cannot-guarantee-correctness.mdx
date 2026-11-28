@@ -1,0 +1,169 @@
+---
+title: "Why Distributed Locks Alone Cannot Guarantee Correctness"
+description: "Lease-based locks routinely fail under garbage-collection pauses and network delays. Here is why mutual exclusion requires storage-enforced fencing tokens."
+publishedAt: 2026-11-28
+author: "Cryogen Editorial"
+topic: "Distributed Systems"
+tags: ["distributed-locks", "fencing-tokens", "correctness", "storage"]
+draft: false
+license: "CC BY 4.0"
+references:
+  - title: "How to do distributed locking"
+    author: "Martin Kleppmann"
+    year: 2016
+    url: "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html"
+  - title: "Is Redlock safe?"
+    author: "Salvatore Sanfilippo"
+    year: 2016
+    url: "https://antirez.com/news/101"
+  - title: "Time, Clocks, and the Ordering of Events in a Distributed System"
+    author: "Leslie Lamport"
+    year: 1978
+    url: "https://lamport.azurewebsites.net/pubs/time-clocks.pdf"
+  - title: "The Chubby lock service for loosely-coupled distributed systems"
+    author: "Mike Burrows"
+    year: 2006
+    url: "https://research.google/pubs/the-chubby-lock-service-for-loosely-coupled-distributed-systems/"
+---
+
+import Callout from "@/components/editorial/Callout.astro";
+import Figure from "@/components/editorial/Figure.astro";
+import MarginNote from "@/components/editorial/MarginNote.astro";
+import { CodeWalkthrough } from "@/components/viz/CodeWalkthrough";
+import { DistributedLocksLab } from "@/components/viz/DistributedLocksLab";
+
+A distributed lock feels like a familiar mutex lifted out of a single-process program and placed onto the network. You acquire a lease, perform a read-modify-write against shared storage, and release the lease.
+
+In production, that mental model breaks silently. Even if your lock service is linearizable—backed by Raft or Paxos—a client holding a valid lease can still corrupt data after its lease has already expired.
+
+## Efficiency vs. Correctness
+
+Before analyzing the failure mode, separate two distinct reasons engineers reach for distributed locks:
+
+1. **Efficiency:** Avoiding duplicate work, such as two cron workers sending the same digest email or recomputing an expensive cache entry. An occasional race is annoying, not catastrophic.
+2. **Correctness:** Preventing concurrent writes from corrupting state, double-charging a ledger, or overwriting a newer file version.
+
+When correctness is on the line, a lock service alone cannot protect your storage layer—because the lock service and the storage server do not share a synchronized physical clock or instantaneous message delivery.
+
+<Callout variant="warning" title="The Hidden Assumption">
+  A lease only guarantees mutual exclusion while the lock holder knows with certainty that its lease has not expired. In an asynchronous network with process pauses, a client cannot know that.
+</Callout>
+
+## The Process-Pause Split-Brain
+
+Consider two clients, **Client A** and **Client B**, both writing to a shared storage service.
+
+<Figure number={1} caption="Without fencing, a stop-the-world pause longer than the lease TTL allows Client A to issue a stale write after Client B has already acquired the lock and written.">
+  <svg viewBox="0 0 680 210" class="w-full h-auto" role="img" aria-label="Sequence diagram showing Client A pausing past lease expiration while Client B acquires the lock and Client A later corrupts storage">
+    <rect x="0" y="0" width="680" height="210" fill="transparent" />
+    <g font-family="var(--font-mono)" font-size="11" fill="var(--fg)">
+      <text x="20" y="34">Client A</text>
+      <text x="20" y="92">Lock Svc</text>
+      <text x="20" y="150">Client B</text>
+      <text x="20" y="192">Storage</text>
+    </g>
+    <g stroke="var(--border)" stroke-width="1.5">
+      <line x1="95" y1="30" x2="655" y2="30" />
+      <line x1="95" y1="88" x2="655" y2="88" />
+      <line x1="95" y1="146" x2="655" y2="146" />
+      <line x1="95" y1="188" x2="655" y2="188" />
+    </g>
+    <rect x="115" y="18" width="90" height="24" rx="4" fill="var(--viz-active-soft)" stroke="var(--viz-active)" />
+    <text x="160" y="34" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--viz-active)">Acquire #33</text>
+
+    <rect x="215" y="18" width="170" height="24" rx="4" fill="var(--viz-waiting-soft)" stroke="var(--viz-waiting)" />
+    <text x="300" y="34" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--viz-waiting)">GC Pause (650ms)</text>
+
+    <rect x="260" y="76" width="90" height="24" rx="4" fill="var(--bg)" stroke="var(--viz-inactive)" />
+    <text x="305" y="92" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--fg-muted)">TTL Expires</text>
+
+    <rect x="355" y="134" width="95" height="24" rx="4" fill="var(--viz-active-soft)" stroke="var(--viz-active)" />
+    <text x="402" y="150" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--viz-active)">Acquire #34</text>
+
+    <rect x="445" y="176" width="95" height="24" rx="4" fill="var(--viz-success-soft)" stroke="var(--viz-success)" />
+    <text x="492" y="192" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--viz-success)">Write B (#34)</text>
+
+    <rect x="550" y="176" width="100" height="24" rx="4" fill="var(--viz-failure-soft)" stroke="var(--viz-failure)" />
+    <text x="600" y="192" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--viz-failure)">Stale A (#33)!</text>
+  </svg>
+</Figure>
+
+Why did Client A write? Because checking `now() < leaseExpiresAt` **before** sending a network request does not prevent the process from pausing **after** the check—during serialization, kernel scheduling, or a stop-the-world garbage collection pause.
+
+<MarginNote label="Not Just GC">
+  Even in Rust or C++, a process can stall for seconds due to memory swapping, CPU starvation in a noisy container, or a hypervisor live migration.
+</MarginNote>
+
+## Interactive Simulation: Lease TTL vs. Pause Duration
+
+Experiment with the simulator below. Push **Client A GC Pause** past the **Lock Lease TTL**, observe the corrupted write, and then enable **Fencing Tokens** to see how the storage server restores safety.
+
+<DistributedLocksLab client:visible />
+
+## Monotonic Fencing Tokens
+
+To make mutual exclusion enforceable, the lock service must issue a **fencing token**—a strictly monotonically increasing integer—every time it grants a lock.
+
+Client A receives token $t_A = 33$. When its lease expires and Client B acquires the lock, Client B receives $t_B = 34$. Both clients include their token on every write to storage.
+
+The storage server maintains `max_seen_token` for the resource and enforces a single invariant:
+
+$$
+\text{accept}(t, v) \iff t \ge \text{max\_seen\_token}
+$$
+
+When Client A wakes up and sends its delayed write with $t_A = 33$, storage already holds $\text{max\_seen\_token} = 34$ and rejects the stale write deterministically.
+
+<CodeWalkthrough
+  client:visible
+  title="Storage-Side Fencing Token Guard"
+  code={`interface WriteRequest {
+  key: string;
+  value: string;
+  fencingToken: number;
+}
+
+function handleWrite(
+  store: Map<string, { value: string; maxToken: number }>,
+  req: WriteRequest,
+): { accepted: boolean; reason?: string } {
+  const current = store.get(req.key);
+  if (current && req.fencingToken < current.maxToken) {
+    return { accepted: false, reason: "stale fencing token" };
+  }
+
+  store.set(req.key, {
+    value: req.value,
+    maxToken: req.fencingToken,
+  });
+  return { accepted: true };
+}`}
+  steps={[
+    {
+      title: "Require the fencing token in the write contract",
+      explanation: "Every mutating request carries the monotonic integer issued when the lock was granted.",
+      highlightLines: [1, 2, 3, 4, 5],
+    },
+    {
+      title: "Reject stale tokens atomically at storage",
+      explanation: "If storage has already observed a higher token (e.g., #34 from Client B), any delayed write carrying #33 is rejected before mutating state.",
+      highlightLines: [11, 12, 13, 14],
+    },
+    {
+      title: "Advance the high-water mark",
+      explanation: "Only after passing the monotonic guard does storage commit the new value and persist the higher token.",
+      highlightLines: [16, 17, 18, 19, 20],
+    },
+  ]}
+/>
+
+## What If Storage Cannot Check Tokens?
+
+Some third-party APIs or legacy databases do not support a `max_token` guard. In those cases, you have two options:
+
+- **Idempotent / Compare-And-Swap writes:** Use conditional `PUT` (`If-Match: <etag>`) or optimistic version columns (`WHERE version = ?`).
+- **Accept at-least-once semantics:** Treat the lock purely as an efficiency optimization and design downstream operations to be safe under occasional overlap.
+
+<Callout variant="success" title="Design Takeaway">
+  Never rely on a lock client's local wall clock to protect shared state. Push the correctness invariant—monotonic fencing tokens or conditional CAS—into the storage system that actually owns the data.
+</Callout>

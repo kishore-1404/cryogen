@@ -1,0 +1,122 @@
+---
+import CryogenMark from "@/components/brand/CryogenMark.astro";
+import { ThemeToggle } from "@/components/brand/ThemeToggle";
+import "@/styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string;
+  canonicalUrl?: string;
+  ogType?: "website" | "article";
+  noIndex?: boolean;
+}
+
+const {
+  title,
+  description = "Cryogen — Visual-first engineering articles and interactive laboratories.",
+  canonicalUrl,
+  ogType = "website",
+  noIndex = false,
+} = Astro.props;
+
+const resolvedCanonical =
+  canonicalUrl ?? new URL(Astro.url.pathname, Astro.site ?? "https://cryogen.pages.dev").toString();
+
+const navLinks = [
+  { href: "/articles", label: "Articles" },
+  { href: "/lab", label: "Lab" },
+  { href: "/about", label: "About" },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={resolvedCanonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="Cryogen RSS" href="/rss.xml" />
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={resolvedCanonical} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem("cryogen-theme");
+          const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const isDark = saved ? saved === "dark" : prefersDark;
+          document.documentElement.classList.toggle("dark", isDark);
+        } catch {}
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-dvh flex-col bg-bg text-fg antialiased">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-fg"
+    >
+      Skip to main content
+    </a>
+
+    <header class="sticky top-0 z-40 border-b border-border bg-bg/90 backdrop-blur-md">
+      <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <a href="/" class="rounded-md py-1 focus-visible:outline-2 focus-visible:outline-primary">
+          <CryogenMark />
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-1 sm:gap-2">
+          {navLinks.map((link) => {
+            const active =
+              Astro.url.pathname === link.href ||
+              (link.href !== "/" && Astro.url.pathname.startsWith(link.href));
+            return (
+              <a
+                href={link.href}
+                aria-current={active ? "page" : undefined}
+                class={`rounded-md px-2 py-1.5 font-sans text-xs font-medium transition-colors sm:px-2.5 sm:text-sm ${
+                  active
+                    ? "bg-surface text-fg border border-border"
+                    : "text-fg-muted hover:bg-surface-elevated hover:text-fg"
+                }`}
+              >
+                {link.label}
+              </a>
+            );
+          })}
+          <div class="ml-1 border-l border-border pl-2">
+            <ThemeToggle client:load />
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="mt-16 border-t border-border bg-surface/60">
+      <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 font-sans text-xs text-fg-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div class="flex items-center gap-3">
+          <CryogenMark size={18} />
+          <span>Code: MIT · Articles: CC BY 4.0 · Brand assets reserved.</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <a href="/articles" class="hover:text-fg">Articles</a>
+          <a href="/lab" class="hover:text-fg">Component Lab</a>
+          <a href="/rss.xml" class="hover:text-fg">RSS</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

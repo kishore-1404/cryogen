@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0.0",
+  "verifiedAt": "2026-11-28",
+  "skills": [
+    {
+      "name": "systematic-debugging",
+      "source": "https://github.com/obra/superpowers",
+      "license": "MIT",
+      "origin": "adapted-from-upstream",
+      "notes": "Adapted for Cryogen Vitest/Playwright/Astro verification workflow."
+    },
+    {
+      "name": "test-driven-development",
+      "source": "https://github.com/obra/superpowers",
+      "license": "MIT",
+      "origin": "adapted-from-upstream",
+      "notes": "Adapted for pure simulation invariant testing in src/lib/simulations/ and E2E behavioral specs."
+    },
+    {
+      "name": "verification-before-completion",
+      "source": "https://github.com/obra/superpowers",
+      "license": "MIT",
+      "origin": "adapted-from-upstream",
+      "notes": "Enforces pnpm verify and visual inspection before claiming completion."
+    },
+    { "name": "technical-research", "source": "local:cryogen", "license": "MIT", "origin": "cryogen-native" },
+    { "name": "editorial-authoring", "source": "local:cryogen", "license": "MIT", "origin": "cryogen-native" },
+    { "name": "visual-pedagogy", "source": "local:cryogen", "license": "MIT", "origin": "cryogen-native" },
+    { "name": "art-direction", "source": "local:cryogen", "license": "MIT", "origin": "cryogen-native" },
+    { "name": "component-discovery", "source": "local:cryogen", "license": "MIT", "origin": "cryogen-native" },
+    { "name": "simulation-engineering", "source": "local:cryogen", "license": "MIT", "origin": "cryogen-native" },
+    { "name": "motion-authoring", "source": "local:cryogen", "license": "MIT", "origin": "cryogen-native" },
+    { "name": "interactive-explanation", "source": "local:cryogen", "license": "MIT", "origin": "cryogen-native" },
+    { "name": "visual-verification", "source": "local:cryogen", "license": "MIT", "origin": "cryogen-native" },
+    { "name": "publishing", "source": "local:cryogen", "license": "MIT", "origin": "cryogen-native" },
+    { "name": "factory-improvement", "source": "local:cryogen", "license": "MIT", "origin": "cryogen-native" }
+  ]
+}
