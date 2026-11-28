@@ -1,4 +1,4 @@
-import { LikeC4ModelProvider, LikeC4Styles, LikeC4View } from "likec4/react";
+import { LikeC4MantineProvider, LikeC4ModelProvider, LikeC4Styles, LikeC4View } from "likec4/react";
 import { useEffect, useState } from "react";
 import { likec4model as paymentSystemModel } from "../../generated/likec4/payment-system";
 
@@ -89,7 +89,7 @@ export function ArchitectureView({
         style={{ height: `${height}px` }}
       >
         {mounted ? (
-          <>
+          <LikeC4MantineProvider forceColorScheme={colorScheme}>
             <LikeC4Styles rootSelector=":root" />
             <LikeC4ModelProvider likec4model={selectedModel as never}>
               <LikeC4View
@@ -103,7 +103,7 @@ export function ArchitectureView({
                 style={{ width: "100%", height: "100%" }}
               />
             </LikeC4ModelProvider>
-          </>
+          </LikeC4MantineProvider>
         ) : (
           <div className="flex h-full items-center justify-center font-mono text-xs text-fg-muted">
             Loading interactive LikeC4 architecture view ({activeView})…

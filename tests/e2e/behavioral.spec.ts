@@ -23,6 +23,13 @@ test.describe("Cryogen Product Behavioral Scenarios", () => {
     await page.goto("/articles/why-distributed-locks-alone-cannot-guarantee-correctness");
     const stepBtn = page.getByRole("button", { name: /^Step$/i });
     await stepBtn.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => {
+      const islands = Array.from(document.querySelectorAll("astro-island"));
+      const lockIsland = islands.find((el) =>
+        el.textContent?.includes("Lease TTL vs. Pause Duration"),
+      );
+      return lockIsland ? !lockIsland.hasAttribute("ssr") : true;
+    });
     await stepBtn.click();
     await expect(page.getByText(/Showing 1 \/ /)).toBeVisible();
 
