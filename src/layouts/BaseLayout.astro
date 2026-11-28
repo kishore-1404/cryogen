@@ -19,8 +19,11 @@ const {
   noIndex = false,
 } = Astro.props;
 
+const isPreview = process.env.CRYOGEN_PREVIEW === "true";
+const effectiveNoIndex = noIndex || isPreview;
 const resolvedCanonical =
-  canonicalUrl ?? new URL(Astro.url.pathname, Astro.site ?? "https://cryogen.pages.dev").toString();
+  canonicalUrl ??
+  new URL(Astro.url.pathname, Astro.site ?? "https://blog.cryogen.dpdns.org").toString();
 
 const navLinks = [
   { href: "/articles", label: "Articles" },
@@ -39,7 +42,8 @@ const navLinks = [
     <link rel="canonical" href={resolvedCanonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title="Cryogen RSS" href="/rss.xml" />
-    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+    {effectiveNoIndex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:site_name" content="Cryogen" />
 
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

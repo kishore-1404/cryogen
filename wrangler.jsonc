@@ -5,5 +5,11 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
-  }
+  },
+  "routes": [
+    {
+      "pattern": "blog.cryogen.dpdns.org",
+      "custom_domain": true
+    }
+  ]
 }

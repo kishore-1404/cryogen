@@ -9,7 +9,7 @@ import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
 
 export default defineConfig({
-  site: "https://cryogen.pages.dev",
+  site: process.env.CRYOGEN_SITE_URL || "https://blog.cryogen.dpdns.org",
   output: "static",
   markdown: {
     processor: unified({
@@ -29,7 +29,9 @@ export default defineConfig({
     }),
     mdx(),
     react(),
-    sitemap(),
+    sitemap({
+      filter: (page) => !page.includes("/design-system"),
+    }),
   ],
   vite: {
     plugins: [tailwindcss()],

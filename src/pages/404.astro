@@ -1,0 +1,29 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Page Not Found · Cryogen" noIndex>
+  <section class="mx-auto flex max-w-2xl flex-col items-start px-4 py-20 sm:px-6">
+    <span class="font-mono text-xs uppercase tracking-wider text-primary">404 · Not Found</span>
+    <h1 class="mt-3 font-serif text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
+      This page does not exist.
+    </h1>
+    <p class="mt-3 font-serif text-base text-fg-muted">
+      The article or experiment you requested may have moved, or the URL contains a typo.
+    </p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a
+        href="/"
+        class="inline-flex items-center rounded-lg bg-primary px-4 py-2 font-sans text-sm font-medium text-primary-fg hover:opacity-90"
+      >
+        Return Home
+      </a>
+      <a
+        href="/articles"
+        class="inline-flex items-center rounded-lg border border-border bg-surface px-4 py-2 font-sans text-sm font-medium text-fg hover:bg-surface-elevated"
+      >
+        Browse Articles
+      </a>
+    </div>
+  </section>
+</BaseLayout>
