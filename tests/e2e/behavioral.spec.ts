@@ -36,6 +36,32 @@ test.describe("Cryogen Product Behavioral Scenarios", () => {
     await expect(
       page.getByText("Safe (Stale Write Rejected by Token)", { exact: true }),
     ).toBeVisible();
+
+    // Verify figures and islands align flush-left with prose and span >= 600px on desktop
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const alignment = await page.evaluate(() => {
+      const p = document.querySelector(".cryogen-prose p");
+      const sim = document.querySelector(
+        'figure[aria-label="Distributed Lock & Fencing Token Simulator"]',
+      );
+      const code = document.querySelector('figure[aria-label="Storage-Side Fencing Token Guard"]');
+      if (!p || !sim || !code) return null;
+      const pr = p.getBoundingClientRect();
+      const sr = sim.getBoundingClientRect();
+      const cr = code.getBoundingClientRect();
+      return {
+        pLeft: Math.round(pr.left),
+        simLeft: Math.round(sr.left),
+        simWidth: Math.round(sr.width),
+        codeLeft: Math.round(cr.left),
+        codeWidth: Math.round(cr.width),
+      };
+    });
+    expect(alignment).not.toBeNull();
+    expect(alignment?.simLeft).toBe(alignment?.pLeft);
+    expect(alignment?.codeLeft).toBe(alignment?.pLeft);
+    expect(alignment?.simWidth ?? 0).toBeGreaterThan(600);
+    expect(alignment?.codeWidth ?? 0).toBeGreaterThan(600);
   });
 
   test("reader enables reduced motion and still operates interactive simulation", async ({

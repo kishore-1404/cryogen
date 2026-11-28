@@ -160,19 +160,26 @@
   }
 }
 
-.cryogen-prose-grid > * {
+.cryogen-prose-grid > *,
+.cryogen-prose-grid > astro-island > * {
   grid-column: prose;
   min-width: 0;
 }
 
 .cryogen-prose-grid > .wide,
-.cryogen-prose-grid > .breakout {
+.cryogen-prose-grid > .breakout,
+.cryogen-prose-grid > astro-island > .wide,
+.cryogen-prose-grid > astro-island > .breakout {
   grid-column: wide;
+  min-width: 0;
 }
 
 .cryogen-prose-grid > .full,
-.cryogen-prose-grid > .full-bleed {
+.cryogen-prose-grid > .full-bleed,
+.cryogen-prose-grid > astro-island > .full,
+.cryogen-prose-grid > astro-island > .full-bleed {
   grid-column: full;
+  min-width: 0;
 }
 
 .cryogen-split {
