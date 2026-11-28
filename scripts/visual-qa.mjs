@@ -17,6 +17,7 @@ const ROUTES = [
     path: "/articles/why-distributed-locks-alone-cannot-guarantee-correctness",
   },
   { name: "lab", path: "/lab" },
+  { name: "design-system", path: "/design-system" },
 ];
 
 const VIEWPORTS = [360, 390, 768, 1024, 1440, 1920];

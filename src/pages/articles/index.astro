@@ -12,30 +12,49 @@ const topics = [...new Set(articles.map((a) => a.data.topic))];
 >
   <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
     <div class="border-b border-border pb-6">
-      <h1 class="font-sans text-3xl font-bold tracking-tight text-fg sm:text-4xl">
+      <h1 class="font-serif text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
         Articles
       </h1>
       <p class="mt-2 font-serif text-base text-fg-muted">
-        Visual-first engineering essays licensed under CC BY 4.0.
+        Visual-first engineering essays licensed under CC BY 4.0. Press{" "}
+        <kbd class="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-xs text-fg">
+          ⌘K
+        </kbd>{" "}
+        anywhere to search full text.
       </p>
 
-      <div id="cryogen-search" class="mt-5" aria-label="Search articles"></div>
-
-      {topics.length > 0 && (
-        <div class="mt-4 flex flex-wrap items-center gap-2 font-mono text-xs">
-          <span class="text-fg-muted">Topics:</span>
+      {topics.length > 1 && (
+        <div
+          class="mt-5 flex flex-wrap items-center gap-2 font-sans text-xs"
+          role="group"
+          aria-label="Filter by topic"
+        >
+          <button
+            type="button"
+            data-topic-filter="all"
+            class="rounded-full border border-primary bg-[var(--viz-active-soft)] px-3 py-1 font-medium text-primary cursor-pointer"
+          >
+            All ({articles.length})
+          </button>
           {topics.map((topic) => (
-            <span class="rounded-full border border-border bg-surface px-2.5 py-0.5 text-fg">
+            <button
+              type="button"
+              data-topic-filter={topic}
+              class="rounded-full border border-border bg-surface px-3 py-1 font-medium text-fg-muted hover:text-fg cursor-pointer"
+            >
               {topic}
-            </span>
+            </button>
           ))}
         </div>
       )}
     </div>
 
-    <div class="mt-8 grid gap-5">
+    <div id="article-list" class="mt-8 grid gap-5">
       {articles.map((article) => (
-        <article class="rounded-xl border border-border bg-surface p-6">
+        <article
+          data-topic={article.data.topic}
+          class="rounded-xl border border-border bg-surface p-6 transition-colors hover:border-primary/40"
+        >
           <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-fg-muted">
             <span class="font-medium text-primary">{article.data.topic}</span>
             <span aria-hidden="true">·</span>
@@ -45,7 +64,7 @@ const topics = [...new Set(articles.map((a) => a.data.topic))];
             <span aria-hidden="true">·</span>
             <span>{estimateReadingTime(article.body)} min read</span>
           </div>
-          <h2 class="mt-2 font-sans text-xl font-semibold tracking-tight text-fg">
+          <h2 class="mt-2 font-serif text-2xl font-semibold tracking-tight text-fg">
             <a href={`/articles/${article.id}`} class="hover:text-primary">
               {article.data.title}
             </a>
@@ -53,26 +72,52 @@ const topics = [...new Set(articles.map((a) => a.data.topic))];
           <p class="mt-2 font-serif text-base leading-relaxed text-fg-muted">
             {article.data.description}
           </p>
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            {article.data.tags.map((tag) => (
+              <span class="rounded border border-border bg-bg px-2 py-0.5 font-mono text-[11px] text-fg-muted">
+                #{tag}
+              </span>
+            ))}
+          </div>
         </article>
       ))}
     </div>
   </section>
 
-  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
   <script is:inline>
     window.addEventListener("DOMContentLoaded", () => {
-      const target = document.getElementById("cryogen-search");
-      if (!target) return;
-      const script = document.createElement("script");
-      script.src = "/pagefind/pagefind-ui.js";
-      script.onload = () => {
-        if (window.PagefindUI) {
-          new window.PagefindUI({ element: "#cryogen-search", showSubResults: true });
-          const input = target.querySelector("input");
-          if (input) input.setAttribute("aria-label", "Search articles");
+      const buttons = document.querySelectorAll("[data-topic-filter]");
+      if (buttons.length === 0) return;
+      const cards = document.querySelectorAll("#article-list > article");
+      const applyFilter = (topic) => {
+        for (const card of cards) {
+          const match = topic === "all" || card.getAttribute("data-topic") === topic;
+          card.style.display = match ? "" : "none";
+        }
+        for (const btn of buttons) {
+          const active = btn.getAttribute("data-topic-filter") === topic;
+          btn.classList.toggle("border-primary", active);
+          btn.classList.toggle("text-primary", active);
+          btn.classList.toggle("bg-[var(--viz-active-soft)]", active);
+          btn.classList.toggle("border-border", !active);
+          btn.classList.toggle("text-fg-muted", !active);
+          btn.classList.toggle("bg-surface", !active);
         }
       };
-      document.head.appendChild(script);
+
+      const initial = new URLSearchParams(window.location.search).get("topic") || "all";
+      applyFilter(initial);
+
+      for (const btn of buttons) {
+        btn.addEventListener("click", () => {
+          const t = btn.getAttribute("data-topic-filter") || "all";
+          const url = new URL(window.location.href);
+          if (t === "all") url.searchParams.delete("topic");
+          else url.searchParams.set("topic", t);
+          window.history.replaceState({}, "", url);
+          applyFilter(t);
+        });
+      }
     });
   </script>
 </BaseLayout>

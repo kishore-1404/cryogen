@@ -58,6 +58,16 @@
   --viz-waiting-soft: color-mix(in srgb, #d5a348 16%, transparent);
   --viz-failure-soft: color-mix(in srgb, #d66b73 14%, transparent);
   --viz-alternate-soft: color-mix(in srgb, #9580cc 14%, transparent);
+
+  --cryogen-prose-scale: 1;
+}
+
+:root[data-text-size="sm"] {
+  --cryogen-prose-scale: 0.93;
+}
+
+:root[data-text-size="lg"] {
+  --cryogen-prose-scale: 1.09;
 }
 
 .dark {
@@ -115,16 +125,39 @@
   }
 }
 
-/* Editorial prose grid with breakout tracks for figures & demos */
+/* Focus mode reduces peripheral chrome while preserving reading & exit controls */
+:root[data-focus="true"] .cryogen-focus-hide {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+:root[data-focus="true"] .cryogen-focus-keep {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+/* Container query root for adaptive components */
+.cryogen-container {
+  container-type: inline-size;
+}
+
+/* Editorial content grid with named placement tracks */
 .cryogen-prose-grid {
   display: grid;
-  grid-template-columns:
-    [full-start] minmax(1rem, 1fr)
-    [breakout-start] minmax(0, 6rem)
-    [prose-start] min(66ch, 100% - 2rem)
-    [prose-end] minmax(0, 6rem)
-    [breakout-end] minmax(1rem, 1fr)
-    [full-end];
+  grid-template-columns: [full-start wide-start prose-start] minmax(0, 1fr) [prose-end wide-end
+      full-end];
+}
+
+@media (min-width: 1024px) {
+  .cryogen-prose-grid {
+    grid-template-columns:
+      [full-start wide-start prose-start] min(66ch, 100%)
+      [prose-end] minmax(0, 6rem)
+      [wide-end] minmax(0, 1fr)
+      [full-end];
+  }
 }
 
 .cryogen-prose-grid > * {
@@ -132,18 +165,33 @@
   min-width: 0;
 }
 
+.cryogen-prose-grid > .wide,
 .cryogen-prose-grid > .breakout {
-  grid-column: breakout;
+  grid-column: wide;
 }
 
+.cryogen-prose-grid > .full,
 .cryogen-prose-grid > .full-bleed {
   grid-column: full;
+}
+
+.cryogen-split {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .cryogen-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
 }
 
 /* Editorial typography */
 .cryogen-prose {
   font-family: var(--font-serif);
-  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.15rem);
+  font-size: calc(clamp(1.0625rem, 1.02rem + 0.22vw, 1.15rem) * var(--cryogen-prose-scale));
   line-height: 1.74;
   color: var(--fg);
 }
@@ -151,10 +199,10 @@
 .cryogen-prose h2 {
   font-family: var(--font-sans);
   font-weight: 650;
-  font-size: clamp(1.45rem, 1.25rem + 0.8vw, 1.85rem);
-  line-height: 1.25;
+  font-size: clamp(1.5rem, 1.3rem + 0.75vw, 1.9rem);
+  line-height: 1.24;
   letter-spacing: -0.02em;
-  margin-top: 2.75rem;
+  margin-top: 3rem;
   margin-bottom: 0.9rem;
   scroll-margin-top: 5rem;
 }
@@ -162,10 +210,10 @@
 .cryogen-prose h3 {
   font-family: var(--font-sans);
   font-weight: 600;
-  font-size: clamp(1.18rem, 1.08rem + 0.4vw, 1.35rem);
+  font-size: clamp(1.2rem, 1.1rem + 0.35vw, 1.4rem);
   line-height: 1.35;
   letter-spacing: -0.01em;
-  margin-top: 2rem;
+  margin-top: 2.1rem;
   margin-bottom: 0.65rem;
   scroll-margin-top: 5rem;
 }
@@ -190,7 +238,7 @@
 }
 
 .cryogen-prose li + li {
-  margin-top: 0.4rem;
+  margin-top: 0.45rem;
 }
 
 .cryogen-prose a {
@@ -216,7 +264,7 @@
 .cryogen-prose blockquote {
   border-left: 3px solid var(--primary);
   padding-left: 1.15rem;
-  margin: 1.5rem 0;
+  margin: 1.65rem 0;
   color: var(--fg-muted);
   font-style: italic;
 }

@@ -1,6 +1,6 @@
 ---
 import CryogenMark from "@/components/brand/CryogenMark.astro";
-import { ThemeToggle } from "@/components/brand/ThemeToggle";
+import { HeaderControls } from "@/components/nav/HeaderControls";
 import "@/styles/global.css";
 
 interface Props {
@@ -52,10 +52,14 @@ const navLinks = [
     <script is:inline>
       (() => {
         try {
-          const saved = localStorage.getItem("cryogen-theme");
+          const raw = localStorage.getItem("cryogen-prefs-v1");
+          const prefs = raw ? JSON.parse(raw) : {};
+          const theme = prefs.theme || "system";
           const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          const isDark = saved ? saved === "dark" : prefersDark;
+          const isDark = theme === "dark" || (theme === "system" && prefersDark);
           document.documentElement.classList.toggle("dark", isDark);
+          document.documentElement.dataset.textSize = prefs.textSize || "md";
+          document.documentElement.dataset.focus = prefs.focusMode ? "true" : "false";
         } catch {}
       })();
     </script>
@@ -69,35 +73,36 @@ const navLinks = [
       Skip to main content
     </a>
 
-    <header class="sticky top-0 z-40 border-b border-border bg-bg/90 backdrop-blur-md">
-      <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <a href="/" class="rounded-md py-1 focus-visible:outline-2 focus-visible:outline-primary">
-          <CryogenMark />
-        </a>
+    <header class="cryogen-focus-hide sticky top-0 z-40 border-b border-border bg-bg/92 backdrop-blur-md transition-opacity">
+      <div class="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div class="flex items-center gap-6">
+          <a href="/" class="rounded-md py-1 focus-visible:outline-2 focus-visible:outline-primary">
+            <CryogenMark />
+          </a>
 
-        <nav aria-label="Primary navigation" class="flex items-center gap-1 sm:gap-2">
-          {navLinks.map((link) => {
-            const active =
-              Astro.url.pathname === link.href ||
-              (link.href !== "/" && Astro.url.pathname.startsWith(link.href));
-            return (
-              <a
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-                class={`rounded-md px-2 py-1.5 font-sans text-xs font-medium transition-colors sm:px-2.5 sm:text-sm ${
-                  active
-                    ? "bg-surface text-fg border border-border"
-                    : "text-fg-muted hover:bg-surface-elevated hover:text-fg"
-                }`}
-              >
-                {link.label}
-              </a>
-            );
-          })}
-          <div class="ml-1 border-l border-border pl-2">
-            <ThemeToggle client:load />
-          </div>
-        </nav>
+          <nav aria-label="Primary navigation" class="hidden sm:flex items-center gap-1">
+            {navLinks.map((link) => {
+              const active =
+                Astro.url.pathname === link.href ||
+                (link.href !== "/" && Astro.url.pathname.startsWith(link.href));
+              return (
+                <a
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  class={`rounded-md px-2.5 py-1.5 font-sans text-sm font-medium transition-colors ${
+                    active
+                      ? "bg-surface text-fg border border-border"
+                      : "text-fg-muted hover:bg-surface-elevated hover:text-fg"
+                  }`}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
+          </nav>
+        </div>
+
+        <HeaderControls client:load navLinks={navLinks} currentPath={Astro.url.pathname} />
       </div>
     </header>
 
@@ -105,15 +110,16 @@ const navLinks = [
       <slot />
     </main>
 
-    <footer class="mt-16 border-t border-border bg-surface/60">
-      <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 font-sans text-xs text-fg-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <footer class="cryogen-focus-hide mt-16 border-t border-border bg-surface/60 transition-opacity">
+      <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-8 font-sans text-xs text-fg-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div class="flex items-center gap-3">
           <CryogenMark size={18} />
           <span>Code: MIT · Articles: CC BY 4.0 · Brand assets reserved.</span>
         </div>
         <div class="flex items-center gap-4">
           <a href="/articles" class="hover:text-fg">Articles</a>
-          <a href="/lab" class="hover:text-fg">Component Lab</a>
+          <a href="/lab" class="hover:text-fg">Interactive Lab</a>
+          <a href="/about" class="hover:text-fg">About</a>
           <a href="/rss.xml" class="hover:text-fg">RSS</a>
         </div>
       </div>

@@ -1,11 +1,11 @@
 ---
-import TableOfContents, { type HeadingItem } from "@/components/editorial/TableOfContents.astro";
+import { ArticleOutline, type OutlineHeading } from "@/components/editorial/ArticleOutline";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { type ArticleEntry, formatDate } from "@/lib/articles";
 
 interface Props {
   article: ArticleEntry;
-  headings: HeadingItem[];
+  headings: OutlineHeading[];
   readingTime: number;
   relatedArticles: ArticleEntry[];
   seriesArticles: ArticleEntry[];
@@ -48,130 +48,148 @@ const structuredData = {
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 
-  <article class="pb-12" data-pagefind-body={!draft ? "" : undefined}>
-    <header class="border-b border-border bg-surface/65 py-10 sm:py-14">
-      <div class="mx-auto max-w-4xl px-4 sm:px-6">
-        <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-fg-muted">
-          <span class="rounded-full border border-border bg-bg px-2.5 py-0.5 font-medium text-primary">
-            {topic}
-          </span>
-          <span aria-hidden="true">·</span>
-          <time datetime={publishedAt.toISOString()}>{formatDate(publishedAt)}</time>
-          {updatedAt && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>Updated {formatDate(updatedAt)}</span>
-            </>
-          )}
-          <span aria-hidden="true">·</span>
-          <span>{readingTime} min read</span>
-          {draft && (
-            <span class="rounded-full border border-[var(--viz-waiting)] bg-[var(--viz-waiting-soft)] px-2 py-0.5 text-[var(--viz-waiting)]">
-              Draft
-            </span>
-          )}
-        </div>
-
-        <h1 class="mt-4 font-sans text-3xl font-bold tracking-[-0.03em] text-fg sm:text-4xl lg:text-[2.65rem] lg:leading-[1.12]">
-          {title}
-        </h1>
-        <p class="mt-4 max-w-2xl font-serif text-lg leading-relaxed text-fg-muted">
-          {description}
-        </p>
-
-        <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border/70 pt-4 font-sans text-xs text-fg-muted">
-          <div>
-            By <span class="font-medium text-fg">{author}</span> · Licensed under{" "}
-            <span class="font-mono">{license}</span>
-          </div>
-          <div class="flex flex-wrap gap-1.5">
-            {tags.map((tag) => (
-              <span class="rounded-md border border-border bg-bg px-2 py-0.5 font-mono text-[11px]">
-                #{tag}
+  <article class="pb-16" data-pagefind-body={!draft ? "" : undefined}>
+    <header class="border-b border-border bg-surface/55 py-10 sm:py-14">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6">
+        <div class="max-w-3xl">
+          <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-fg-muted">
+            <a
+              href={`/articles?topic=${encodeURIComponent(topic)}`}
+              class="font-medium text-primary hover:underline"
+            >
+              {topic}
+            </a>
+            <span aria-hidden="true">·</span>
+            <time datetime={publishedAt.toISOString()}>{formatDate(publishedAt)}</time>
+            {updatedAt && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>Updated {formatDate(updatedAt)}</span>
+              </>
+            )}
+            <span aria-hidden="true">·</span>
+            <span>{readingTime} min read</span>
+            {draft && (
+              <span class="rounded border border-[var(--viz-waiting)] bg-[var(--viz-waiting-soft)] px-2 py-0.5 text-[var(--viz-waiting)]">
+                Draft
               </span>
-            ))}
+            )}
+          </div>
+
+          <h1 class="mt-4 font-serif text-[clamp(2rem,1.45rem+1.8vw,2.85rem)] font-semibold leading-[1.12] tracking-[-0.02em] text-fg">
+            {title}
+          </h1>
+
+          <p class="mt-4 font-serif text-[clamp(1.08rem,1.02rem+0.25vw,1.22rem)] leading-relaxed text-fg-muted">
+            {description}
+          </p>
+
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border/70 pt-4 font-sans text-xs text-fg-muted">
+            <div>
+              By <span class="font-medium text-fg">{author}</span> ·{" "}
+              <span class="font-mono">{license}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              {tags.map((tag) => (
+                <span class="rounded border border-border bg-bg px-2 py-0.5 font-mono text-[11px]">
+                  #{tag}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </div>
     </header>
 
-    <div class="cryogen-prose-grid pt-8 sm:pt-10">
-      <div class="mb-6">
-        <TableOfContents headings={headings} />
-      </div>
+    <div class="mx-auto max-w-7xl px-4 pt-8 sm:px-6 sm:pt-10">
+      <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_220px]">
+        <div class="min-w-0">
+          <ArticleOutline client:load headings={headings} variant="mobile" />
 
-      {series && seriesArticles.length > 1 && (
-        <aside class="mb-8 rounded-xl border border-border bg-surface p-4 font-sans text-sm">
-          <div class="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-            Series: {series.name}
+          {series && seriesArticles.length > 1 && (
+            <aside class="mb-8 max-w-[66ch] rounded-xl border border-border bg-surface p-4 font-sans text-sm">
+              <div class="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
+                Series: {series.name}
+              </div>
+              <ol class="mt-2 space-y-1">
+                {seriesArticles.map((item) => (
+                  <li>
+                    {item.id === article.id ? (
+                      <span class="font-medium text-fg">
+                        {item.data.series?.order}. {item.data.title} (Current)
+                      </span>
+                    ) : (
+                      <a href={`/articles/${item.id}`} class="text-fg-muted hover:text-primary">
+                        {item.data.series?.order}. {item.data.title}
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </aside>
+          )}
+
+          <div class="cryogen-prose-grid cryogen-prose">
+            <slot />
           </div>
-          <ol class="mt-2 space-y-1">
-            {seriesArticles.map((item) => (
-              <li>
-                {item.id === article.id ? (
-                  <span class="font-medium text-fg">
-                    {item.data.series?.order}. {item.data.title} (Current)
-                  </span>
-                ) : (
-                  <a href={`/articles/${item.id}`} class="text-fg-muted hover:text-primary">
-                    {item.data.series?.order}. {item.data.title}
-                  </a>
-                )}
-              </li>
-            ))}
-          </ol>
-        </aside>
-      )}
 
-      <div class="cryogen-prose">
-        <slot />
-      </div>
+          {references.length > 0 && (
+            <section
+              aria-labelledby="references-heading"
+              class="mt-14 max-w-[66ch] border-t border-border pt-8 font-sans"
+            >
+              <h2 id="references-heading" class="text-lg font-semibold tracking-tight text-fg">
+                References
+              </h2>
+              <ol class="mt-4 space-y-2.5 text-sm text-fg-muted">
+                {references.map((ref, idx) => (
+                  <li class="flex gap-2.5">
+                    <span class="font-mono text-xs text-fg-muted">[{idx + 1}]</span>
+                    <div>
+                      <a
+                        href={ref.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="font-medium text-primary hover:underline"
+                      >
+                        {ref.title}
+                      </a>{" "}
+                      — {ref.author} ({ref.year})
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
 
-      {references.length > 0 && (
-        <section aria-labelledby="references-heading" class="mt-12 border-t border-border pt-8 font-sans">
-          <h2 id="references-heading" class="text-lg font-semibold tracking-tight text-fg">
-            References
-          </h2>
-          <ol class="mt-4 space-y-2.5 text-sm text-fg-muted">
-            {references.map((ref, idx) => (
-              <li class="flex gap-2.5">
-                <span class="font-mono text-xs text-fg-muted">[{idx + 1}]</span>
-                <div>
+          {relatedArticles.length > 0 && (
+            <section
+              aria-labelledby="related-heading"
+              class="mt-12 max-w-[66ch] border-t border-border pt-8 font-sans"
+            >
+              <h2 id="related-heading" class="text-lg font-semibold tracking-tight text-fg">
+                Related Articles
+              </h2>
+              <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                {relatedArticles.map((rel) => (
                   <a
-                    href={ref.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="font-medium text-primary hover:underline"
+                    href={`/articles/${rel.id}`}
+                    class="rounded-xl border border-border bg-surface p-4 transition-colors hover:border-primary/50"
                   >
-                    {ref.title}
-                  </a>{" "}
-                  — {ref.author} ({ref.year})
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+                    <div class="font-mono text-[11px] text-primary">{rel.data.topic}</div>
+                    <div class="mt-1 font-semibold text-fg">{rel.data.title}</div>
+                    <p class="mt-1.5 line-clamp-2 text-xs text-fg-muted">{rel.data.description}</p>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
 
-      {relatedArticles.length > 0 && (
-        <section aria-labelledby="related-heading" class="mt-12 border-t border-border pt-8 font-sans">
-          <h2 id="related-heading" class="text-lg font-semibold tracking-tight text-fg">
-            Related Articles
-          </h2>
-          <div class="mt-4 grid gap-4 sm:grid-cols-2">
-            {relatedArticles.map((rel) => (
-              <a
-                href={`/articles/${rel.id}`}
-                class="rounded-xl border border-border bg-surface p-4 transition-colors hover:border-primary/50"
-              >
-                <div class="font-mono text-[11px] text-primary">{rel.data.topic}</div>
-                <div class="mt-1 font-semibold text-fg">{rel.data.title}</div>
-                <p class="mt-1.5 line-clamp-2 text-xs text-fg-muted">{rel.data.description}</p>
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
+        <aside class="hidden lg:block">
+          <ArticleOutline client:load headings={headings} variant="desktop" />
+        </aside>
+      </div>
     </div>
   </article>
 </BaseLayout>

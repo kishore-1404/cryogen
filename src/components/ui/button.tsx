@@ -30,7 +30,9 @@ const buttonVariants = cva(
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {}
+    VariantProps<typeof buttonVariants> {
+  ref?: React.Ref<HTMLButtonElement>;
+}
 
 /** Accessible Cryogen button built on Base UI Button primitive. */
 export function Button({ className, variant, size, ...props }: ButtonProps) {

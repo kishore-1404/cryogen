@@ -4,90 +4,146 @@ import { estimateReadingTime, formatDate, getPublishedArticles } from "@/lib/art
 
 const articles = await getPublishedArticles();
 const featured = articles[0];
+
+const labHighlights = [
+  {
+    title: "Distributed Locks & Fencing",
+    topic: "Distributed Systems",
+    summary:
+      "Trigger stop-the-world pauses and observe how monotonic fencing tokens prevent stale-write corruption.",
+    href: "/lab#distributed-locks",
+  },
+  {
+    title: "B-Tree Splitting (t = 2)",
+    topic: "Storage Engines",
+    summary:
+      "Insert keys sequentially to inspect median promotion and uniform leaf-depth invariants.",
+    href: "/lab#b-tree",
+  },
+  {
+    title: "Write-Ahead Log Recovery",
+    topic: "Durability",
+    summary: "Append writes, fsync commits, simulate power loss, and replay durable WAL records.",
+    href: "/lab#wal",
+  },
+  {
+    title: "Consistent Hashing Ring",
+    topic: "Partitioning",
+    summary: "Adjust virtual nodes per server and remove physical nodes to inspect key remapping.",
+    href: "/lab#consistent-hashing",
+  },
+];
 ---
 
 <BaseLayout
   title="Cryogen · Visual-First Engineering Publications"
   description="Deeply researched systems engineering articles paired with deterministic interactive explanations."
 >
-  <section class="border-b border-border bg-surface/65 py-14 sm:py-20">
-    <div class="mx-auto max-w-5xl px-4 sm:px-6">
-      <div class="inline-flex items-center gap-2 rounded-full border border-border bg-bg px-3 py-1 font-mono text-xs text-primary">
-        <span>Modern Scientific Editorial</span>
-        <span aria-hidden="true">·</span>
-        <span>Static-First + Interactive Islands</span>
-      </div>
+  <section class="border-b border-border bg-surface/55 py-12 sm:py-18">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <div class="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.14em] text-primary">
+            Cryogen · Technical Publication &amp; Lab
+          </p>
+          <h1 class="mt-3 font-serif text-[clamp(2.1rem,1.5rem+2.2vw,3.35rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-fg">
+            Systems engineering, made inspectable.
+          </h1>
+          <p class="mt-5 max-w-xl font-serif text-lg leading-relaxed text-fg-muted">
+            Long-form engineering essays built on primary-source research, deterministic
+            simulations, and interactive visual explanations.
+          </p>
 
-      <h1 class="mt-5 max-w-3xl font-sans text-3xl font-bold tracking-[-0.03em] text-fg sm:text-5xl sm:leading-[1.08]">
-        Systems engineering, explained from first principles.
-      </h1>
+          <div class="mt-7 flex flex-wrap gap-3">
+            {featured && (
+              <a
+                href={`/articles/${featured.id}`}
+                class="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 font-sans text-sm font-medium text-primary-fg transition-opacity hover:opacity-92"
+              >
+                Read Featured Essay
+              </a>
+            )}
+            <a
+              href="/lab"
+              class="inline-flex h-10 items-center justify-center rounded-md border border-border bg-surface px-4 font-sans text-sm font-medium text-fg transition-colors hover:bg-surface-elevated"
+            >
+              Open Interactive Lab
+            </a>
+          </div>
+        </div>
 
-      <p class="mt-5 max-w-2xl font-serif text-lg leading-relaxed text-fg-muted">
-        Cryogen publishes deeply researched technical essays paired with deterministic
-        simulations, annotated code walkthroughs, and interactive laboratories.
-      </p>
-
-      <div class="mt-8 flex flex-wrap gap-3">
         {featured && (
-          <a
-            href={`/articles/${featured.id}`}
-            class="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 font-sans text-sm font-medium text-primary-fg transition-opacity hover:opacity-92"
-          >
-            Read Featured Article
-          </a>
+          <aside class="rounded-xl border border-border bg-surface p-6">
+            <div class="flex items-center justify-between font-mono text-xs text-fg-muted">
+              <span class="text-primary font-medium">Featured · {featured.data.topic}</span>
+              <span>{estimateReadingTime(featured.body)} min read</span>
+            </div>
+            <h2 class="mt-2.5 font-serif text-xl font-semibold leading-snug text-fg">
+              <a href={`/articles/${featured.id}`} class="hover:text-primary">
+                {featured.data.title}
+              </a>
+            </h2>
+            <p class="mt-2.5 font-serif text-sm leading-relaxed text-fg-muted">
+              {featured.data.description}
+            </p>
+            <div class="mt-4 rounded-lg border border-border bg-bg/70 p-2.5">
+              <svg viewBox="0 0 320 68" class="w-full h-auto" role="img" aria-label="Preview of distributed lock fencing token timeline">
+                <line x1="16" y1="18" x2="304" y2="18" stroke="var(--border)" stroke-width="1.2" />
+                <line x1="16" y1="48" x2="304" y2="48" stroke="var(--border)" stroke-width="1.2" />
+                <rect x="65" y="10" width="90" height="16" rx="3" fill="var(--viz-waiting-soft)" stroke="var(--viz-waiting)" />
+                <text x="110" y="21" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--viz-waiting)">GC Pause</text>
+                <circle cx="38" cy="18" r="4.5" fill="var(--viz-active)" />
+                <circle cx="195" cy="48" r="4.5" fill="var(--viz-success)" />
+                <circle cx="265" cy="48" r="4.5" fill="var(--viz-failure)" />
+                <text x="38" y="34" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--fg-muted)">#33</text>
+                <text x="195" y="64" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--viz-success)">Write #34</text>
+                <text x="265" y="64" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--viz-failure)">Stale #33</text>
+              </svg>
+            </div>
+            <div class="mt-4 flex items-center justify-between border-t border-border/70 pt-3 font-mono text-xs text-fg-muted">
+              <time datetime={featured.data.publishedAt.toISOString()}>
+                {formatDate(featured.data.publishedAt)}
+              </time>
+              <a href={`/articles/${featured.id}`} class="text-primary hover:underline">
+                Read with simulation →
+              </a>
+            </div>
+          </aside>
         )}
-        <a
-          href="/lab"
-          class="inline-flex h-10 items-center justify-center rounded-md border border-border bg-surface px-4 font-sans text-sm font-medium text-fg transition-colors hover:bg-surface-elevated"
-        >
-          Explore Visualization Lab
-        </a>
       </div>
     </div>
   </section>
 
-  <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
+  <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
     <div class="flex items-baseline justify-between gap-4 border-b border-border pb-3">
-      <h2 class="font-sans text-xl font-semibold tracking-tight text-fg">
-        Published Articles
-      </h2>
-      <a href="/articles" class="font-mono text-xs text-primary hover:underline">
-        View all ({articles.length})
+      <div>
+        <h2 class="font-sans text-lg font-semibold tracking-tight text-fg">
+          Interactive Engineering Lab
+        </h2>
+        <p class="mt-0.5 font-sans text-xs text-fg-muted">
+          Deterministic models you can perturb step by step.
+        </p>
+      </div>
+      <a href="/lab" class="shrink-0 whitespace-nowrap font-mono text-xs text-primary hover:underline">
+        All experiments →
       </a>
     </div>
 
-    <div class="mt-6 grid gap-5">
-      {articles.map((article) => {
-        const mins = estimateReadingTime(article.body);
-        return (
-          <article class="rounded-xl border border-border bg-surface p-6 transition-colors hover:border-primary/50">
-            <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-fg-muted">
-              <span class="text-primary font-medium">{article.data.topic}</span>
-              <span aria-hidden="true">·</span>
-              <time datetime={article.data.publishedAt.toISOString()}>
-                {formatDate(article.data.publishedAt)}
-              </time>
-              <span aria-hidden="true">·</span>
-              <span>{mins} min read</span>
-            </div>
-            <h3 class="mt-2 font-sans text-xl font-semibold tracking-tight text-fg">
-              <a href={`/articles/${article.id}`} class="hover:text-primary">
-                {article.data.title}
-              </a>
-            </h3>
-            <p class="mt-2 max-w-2xl font-serif text-base leading-relaxed text-fg-muted">
-              {article.data.description}
-            </p>
-            <div class="mt-4 flex flex-wrap gap-1.5">
-              {article.data.tags.map((tag) => (
-                <span class="rounded border border-border bg-bg px-2 py-0.5 font-mono text-[11px] text-fg-muted">
-                  #{tag}
-                </span>
-              ))}
-            </div>
-          </article>
-        );
-      })}
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {labHighlights.map((item) => (
+        <a
+          href={item.href}
+          class="group rounded-xl border border-border bg-surface p-5 transition-colors hover:border-primary/50"
+        >
+          <div class="font-mono text-[11px] font-medium text-primary">{item.topic}</div>
+          <h3 class="mt-1.5 font-sans text-base font-semibold text-fg group-hover:text-primary">
+            {item.title}
+          </h3>
+          <p class="mt-2 font-sans text-xs leading-relaxed text-fg-muted">
+            {item.summary}
+          </p>
+        </a>
+      ))}
     </div>
   </section>
 </BaseLayout>

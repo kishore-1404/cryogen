@@ -35,26 +35,31 @@ export function Timeline({
     <ol className="space-y-2 font-sans" aria-label="Simulation event timeline">
       {events.map((evt, idx) => {
         const isActive = activeIndex === idx;
+        const isFuture = activeIndex !== undefined && idx > activeIndex;
         return (
           <li key={evt.id}>
             <motion.button
               type="button"
               layout
               transition={CRYOGEN_SNAP}
+              aria-current={isActive ? "step" : undefined}
               onClick={() => onSelect?.(idx)}
               className={cn(
-                "flex w-full items-start gap-3 rounded-lg border px-3 py-2 text-left transition-colors cursor-pointer",
+                "flex w-full flex-col gap-1.5 rounded-lg border px-3 py-2 text-left transition-colors cursor-pointer sm:flex-row sm:items-start sm:gap-3",
                 isActive
                   ? "border-primary bg-surface-elevated"
                   : "border-border bg-bg/50 hover:bg-surface-elevated",
+                isFuture && "opacity-55",
               )}
             >
-              <span className="mt-0.5 w-14 shrink-0 font-mono text-[11px] text-fg-muted tabular-nums">
-                {evt.timeMs}ms
-              </span>
-              <span className="w-24 shrink-0 font-mono text-[11px] font-semibold text-fg">
-                {ACTOR_LABEL[evt.actor]}
-              </span>
+              <div className="flex items-center gap-3 sm:shrink-0">
+                <span className="w-12 font-mono text-[11px] text-fg-muted tabular-nums">
+                  {evt.timeMs}ms
+                </span>
+                <span className="w-24 font-mono text-[11px] font-semibold text-fg">
+                  {ACTOR_LABEL[evt.actor]}
+                </span>
+              </div>
               <span
                 className={cn(
                   "rounded border px-2 py-0.5 text-xs font-medium",

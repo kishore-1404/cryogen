@@ -1,149 +1,63 @@
 ---
-import Callout from "@/components/editorial/Callout.astro";
-import Figure from "@/components/editorial/Figure.astro";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { BTreeLab } from "@/components/viz/BTreeLab";
 import { CodeWalkthrough } from "@/components/viz/CodeWalkthrough";
 import { ConsistentHashingLab } from "@/components/viz/ConsistentHashingLab";
 import { DistributedLocksLab } from "@/components/viz/DistributedLocksLab";
 import { JobClaimingLab } from "@/components/viz/JobClaimingLab";
-import { LabDialogExample } from "@/components/viz/LabDialogExample";
 import { LinearTransformLab } from "@/components/viz/LinearTransformLab";
 import { LoadBalancerLab } from "@/components/viz/LoadBalancerLab";
-import { StateIndicator } from "@/components/viz/StateIndicator";
-import { Stepper } from "@/components/viz/Stepper";
 import { WalLab } from "@/components/viz/WalLab";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-
-const tokens = [
-  { name: "--bg", label: "Background", swatch: "bg-bg" },
-  { name: "--surface", label: "Surface", swatch: "bg-surface" },
-  { name: "--primary", label: "Primary", swatch: "bg-primary" },
-  { name: "--accent", label: "Accent", swatch: "bg-accent" },
-  { name: "--viz-active", label: "Active", swatch: "bg-[var(--viz-active)]" },
-  { name: "--viz-success", label: "Success", swatch: "bg-[var(--viz-success)]" },
-  { name: "--viz-waiting", label: "Waiting", swatch: "bg-[var(--viz-waiting)]" },
-  { name: "--viz-failure", label: "Failure", swatch: "bg-[var(--viz-failure)]" },
-  { name: "--viz-alternate", label: "Alternate", swatch: "bg-[var(--viz-alternate)]" },
-];
 ---
 
 <BaseLayout
-  title="Design System & Visualization Lab · Cryogen"
-  description="Internal design system laboratory and interactive visualization benchmark."
+  title="Interactive Engineering Lab · Cryogen"
+  description="Standalone deterministic simulations for distributed systems, storage engines, networking, and mathematics."
 >
-  <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16 space-y-14">
+  <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16 space-y-12">
     <header class="border-b border-border pb-6">
       <div class="font-mono text-xs uppercase tracking-wider text-primary">
-        Cryogen Laboratory
+        Cryogen Interactive Lab
       </div>
-      <h1 class="mt-2 font-sans text-3xl font-bold tracking-tight text-fg sm:text-4xl">
-        Design System &amp; Visualization Benchmark
+      <h1 class="mt-2 font-serif text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
+        Interactive Systems Experiments
       </h1>
       <p class="mt-2 max-w-2xl font-serif text-base text-fg-muted">
-        Live rendered reference for Cobalt &amp; Paper tokens, IBM Plex typography, Base UI
-        primitives, editorial components, and deterministic interactive simulations.
+        Explore deterministic models of distributed coordination, storage durability,
+        load balancing, and linear algebra. For internal UI tokens and primitives, see{" "}
+        <a href="/design-system" class="text-primary underline">the Design System Gallery</a>.
       </p>
     </header>
 
-    <section aria-labelledby="lab-tokens" class="space-y-4">
-      <h2 id="lab-tokens" class="font-sans text-xl font-semibold text-fg">
-        1. Cobalt &amp; Paper Color Tokens
-      </h2>
-      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-        {tokens.map((t) => (
-          <div class="rounded-lg border border-border bg-surface p-3">
-            <div class={`h-10 w-full rounded border border-border ${t.swatch}`} />
-            <div class="mt-2 font-sans text-xs font-semibold text-fg">{t.label}</div>
-            <div class="font-mono text-[11px] text-fg-muted">{t.name}</div>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <section aria-labelledby="lab-typography" class="space-y-4">
-      <h2 id="lab-typography" class="font-sans text-xl font-semibold text-fg">
-        2. Typography &amp; Controls
-      </h2>
-      <div class="grid gap-4 md:grid-cols-2">
-        <div class="rounded-xl border border-border bg-surface p-5 space-y-3">
-          <div class="font-mono text-xs text-primary">IBM Plex Serif (Prose)</div>
-          <p class="font-serif text-lg leading-relaxed text-fg">
-            Long-form technical prose balances warmth with precision, keeping line lengths
-            around 66 characters.
-          </p>
-          <div class="font-mono text-xs text-primary pt-2">IBM Plex Mono (Code &amp; Telemetry)</div>
-          <p class="font-mono text-xs text-fg-muted tabular-nums">
-            LSN #42 · token=34 · latency=12.4ms
-          </p>
-        </div>
-
-        <div class="rounded-xl border border-border bg-surface p-5 space-y-4">
-          <div class="font-mono text-xs text-primary">Buttons, Badges &amp; Dialog</div>
-          <div class="flex flex-wrap gap-2">
-            <Button variant="primary" size="sm">Primary</Button>
-            <Button variant="secondary" size="sm">Secondary</Button>
-            <Button variant="ghost" size="sm">Ghost</Button>
-            <Button variant="secondary" size="sm" disabled>Disabled</Button>
-            <LabDialogExample client:visible />
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <StateIndicator tone="active" label="Active" client:visible />
-            <StateIndicator tone="success" label="Success" client:visible />
-            <StateIndicator tone="waiting" label="Loading / Waiting" client:visible />
-            <StateIndicator tone="failure" label="Error" client:visible />
-            <Badge tone="alternate">Alternate</Badge>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="lab-editorial" class="space-y-4">
-      <h2 id="lab-editorial" class="font-sans text-xl font-semibold text-fg">
-        3. Editorial Callouts, Figures &amp; Steppers
-      </h2>
-      <div class="grid gap-4 md:grid-cols-2">
-        <Callout variant="info" title="Editorial Note">
-          Callouts adapt semantically across light and dark themes without heavy drop shadows.
-        </Callout>
-        <Callout variant="error" title="Error State">
-          Stale write rejected: fencing token #33 is below storage high-water mark #34.
-        </Callout>
-      </div>
-      <Figure number="L-1" caption="Static SVG figure container with accessible caption.">
-        <svg viewBox="0 0 400 70" class="w-full h-auto" role="img" aria-label="Sample architecture pipeline">
-          <rect x="10" y="15" width="100" height="40" rx="6" fill="var(--viz-active-soft)" stroke="var(--viz-active)" />
-          <text x="60" y="39" text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--fg)">Client</text>
-          <line x1="110" y1="35" x2="150" y2="35" stroke="var(--border)" stroke-width="2" />
-          <rect x="150" y="15" width="100" height="40" rx="6" fill="var(--viz-waiting-soft)" stroke="var(--viz-waiting)" />
-          <text x="200" y="39" text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--fg)">Lock Svc</text>
-          <line x1="250" y1="35" x2="290" y2="35" stroke="var(--border)" stroke-width="2" />
-          <rect x="290" y="15" width="100" height="40" rx="6" fill="var(--viz-success-soft)" stroke="var(--viz-success)" />
-          <text x="340" y="39" text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--fg)">Storage</text>
-        </svg>
-      </Figure>
-      <Stepper
-        client:visible
-        steps={[
-          { title: "1. Acquire Lease", description: "Client A receives token #33 with a 500ms TTL." },
-          { title: "2. Process Pause", description: "Client A stalls; lease expires while Client B acquires #34." },
-          { title: "3. Fence Check", description: "Storage rejects #33 because 33 < 34." },
-        ]}
-      />
-    </section>
-
-    <section aria-labelledby="lab-simulations" class="space-y-6">
-      <h2 id="lab-simulations" class="font-sans text-xl font-semibold text-fg">
-        4. Interactive Simulation &amp; Visualization Benchmarks
-      </h2>
+    <section id="distributed-locks" class="scroll-mt-20">
       <DistributedLocksLab client:visible />
+    </section>
+
+    <section id="b-tree" class="scroll-mt-20">
       <BTreeLab client:visible />
+    </section>
+
+    <section id="load-balancer" class="scroll-mt-20">
       <LoadBalancerLab client:visible />
+    </section>
+
+    <section id="wal" class="scroll-mt-20">
       <WalLab client:visible />
+    </section>
+
+    <section id="job-claiming" class="scroll-mt-20">
       <JobClaimingLab client:visible />
-      <LinearTransformLab client:visible />
+    </section>
+
+    <section id="consistent-hashing" class="scroll-mt-20">
       <ConsistentHashingLab client:visible />
+    </section>
+
+    <section id="linear-transform" class="scroll-mt-20">
+      <LinearTransformLab client:visible />
+    </section>
+
+    <section id="code-walkthrough" class="scroll-mt-20">
       <CodeWalkthrough
         client:visible
         title="Synchronized Code Walkthrough"
@@ -152,8 +66,16 @@ const tokens = [
   return hit ?? ring[0]!;
 }`}
         steps={[
-          { title: "Find clockwise successor", explanation: "Scan sorted ring positions for the first node >= key hash.", highlightLines: [2] },
-          { title: "Wrap around at 360°", explanation: "If no node sits ahead of the hash, wrap to the first node on the ring.", highlightLines: [3] },
+          {
+            title: "Find clockwise successor",
+            explanation: "Scan sorted ring positions for the first node >= key hash.",
+            highlightLines: [2],
+          },
+          {
+            title: "Wrap around at 360°",
+            explanation: "If no node sits ahead of the hash, wrap to the first node on the ring.",
+            highlightLines: [3],
+          },
         ]}
       />
     </section>

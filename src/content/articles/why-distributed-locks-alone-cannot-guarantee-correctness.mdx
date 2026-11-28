@@ -40,8 +40,24 @@ In production, that mental model breaks silently. Even if your lock service is l
 
 Before analyzing the failure mode, separate two distinct reasons engineers reach for distributed locks:
 
-1. **Efficiency:** Avoiding duplicate work, such as two cron workers sending the same digest email or recomputing an expensive cache entry. An occasional race is annoying, not catastrophic.
-2. **Correctness:** Preventing concurrent writes from corrupting state, double-charging a ledger, or overwriting a newer file version.
+<div class="cryogen-split my-6 font-sans text-sm">
+  <div class="rounded-xl border border-border bg-surface p-4">
+    <div class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--viz-active)]">
+      1. Efficiency
+    </div>
+    <p class="mt-2 text-fg-muted leading-relaxed">
+      Avoiding duplicate work—such as two cron workers sending the same digest email or recomputing a cache entry. An occasional race wastes CPU, not data integrity.
+    </p>
+  </div>
+  <div class="rounded-xl border border-[var(--viz-failure)]/40 bg-[var(--viz-failure-soft)] p-4">
+    <div class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--viz-failure)]">
+      2. Correctness
+    </div>
+    <p class="mt-2 text-fg leading-relaxed">
+      Preventing concurrent writes from corrupting state, double-charging a ledger, or overwriting a newer version. A single race causes silent data loss.
+    </p>
+  </div>
+</div>
 
 When correctness is on the line, a lock service alone cannot protect your storage layer—because the lock service and the storage server do not share a synchronized physical clock or instantaneous message delivery.
 
@@ -53,7 +69,7 @@ When correctness is on the line, a lock service alone cannot protect your storag
 
 Consider two clients, **Client A** and **Client B**, both writing to a shared storage service.
 
-<Figure number={1} caption="Without fencing, a stop-the-world pause longer than the lease TTL allows Client A to issue a stale write after Client B has already acquired the lock and written.">
+<Figure number={1} placement="wide" caption="Without fencing, a stop-the-world pause longer than the lease TTL allows Client A to issue a stale write after Client B has already acquired the lock and written.">
   <svg viewBox="0 0 680 210" class="w-full h-auto" role="img" aria-label="Sequence diagram showing Client A pausing past lease expiration while Client B acquires the lock and Client A later corrupts storage">
     <rect x="0" y="0" width="680" height="210" fill="transparent" />
     <g font-family="var(--font-mono)" font-size="11" fill="var(--fg)">
@@ -96,7 +112,7 @@ Why did Client A write? Because checking `now() < leaseExpiresAt` **before** sen
 
 ## Interactive Simulation: Lease TTL vs. Pause Duration
 
-Experiment with the simulator below. Push **Client A GC Pause** past the **Lock Lease TTL**, observe the corrupted write, and then enable **Fencing Tokens** to see how the storage server restores safety.
+Experiment with the swimlane simulator below. Push **Client A GC Pause** past the **Lock Lease TTL**, step through the trace, and then enable **Fencing Tokens** to verify how the storage server restores safety.
 
 <DistributedLocksLab client:visible />
 
