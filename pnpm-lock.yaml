@@ -100,8 +100,8 @@ importers:
         specifier: ^1.65.1
         version: 1.65.1
       '@terrastruct/d2':
-        specifier: ^0.2.0
-        version: 0.2.0
+        specifier: ^0.3.0
+        version: 0.3.0
       '@types/react':
         specifier: ^19.1.0
         version: 19.3.3
@@ -1451,8 +1451,9 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
-  '@terrastruct/d2@0.2.0':
-    resolution: {integrity: sha512-X6XiBUbhF0fG3eTqrv+sZMElLfoYkYkPAfl7LyNuJlun5vONxm42fWOsTTb50NO7zOX57IRDHzkK6IMADFZp9w==}
+  '@terrastruct/d2@0.3.0':
+    resolution: {integrity: sha512-PlN8CEBGszjbHbd3Vs46UIJ5AftnZNAbsPrC5iN2ga9zcLGb04Hure88fwodnRUUtUXqRLyHPn0Q0841qPTq0g==}
+    deprecated: '@terrastruct/d2 has moved to @d2lang/d2. Please migrate to @d2lang/d2.'
     hasBin: true
 
   '@tybys/wasm-util@0.10.5':
@@ -4773,7 +4774,7 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
-  '@terrastruct/d2@0.2.0': {}
+  '@terrastruct/d2@0.3.0': {}
 
   '@tybys/wasm-util@0.10.5':
     dependencies:
